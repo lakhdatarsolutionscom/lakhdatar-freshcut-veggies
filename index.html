@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lakhdatar Freshcut Veggies | Freshly Chopped &amp; Ready to Cook</title>
+  <meta
+    name="description"
+    content="Lakhdatar Freshcut Veggies delivers freshly chopped, triple-washed, hygienically packed vegetables ready to cook. Fast Delivery within 30 Mins."
+  />
+  <link
+    rel="icon"
+    type="image/png"
+    href="https://lh3.googleusercontent.com/d/1FAC8S1OqJvmZjPR3qqxG__ejqV-Gnrgm=w1000"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Announcement Strip -->
+  <div class="top-strip">
+    <p>30-Min Instant Delivery &amp; Advance Morning Pre-Orders &bull; Free delivery ₹199 &amp; above</p>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand" aria-label="Lakhdatar Freshcut Veggies Home">
+        <img
+          src="https://lh3.googleusercontent.com/d/1FAC8S1OqJvmZjPR3qqxG__ejqV-Gnrgm=w1000"
+          alt="Lakhdatar Freshcut Veggies Logo"
+          class="brand-logo"
+          referrerpolicy="no-referrer"
+          data-drive-id="1FAC8S1OqJvmZjPR3qqxG__ejqV-Gnrgm"
+        />
+        <span class="brand-text">
+          <span class="brand-name">Lakhdatar</span>
+          <span class="brand-sub">Freshcut Veggies</span>
+        </span>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="search-wrap" role="search">
+        <label for="searchInput" class="sr-only">Search vegetables</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search onion, tomato, bhindi, salad..."
+          autocomplete="off"
+        />
+        <button
+          type="button"
+          id="clearSearchBtn"
+          class="search-clear"
+          aria-label="Clear search"
+          hidden
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Desktop Category Links (Populated dynamically from Google Sheet) -->
+      <nav class="nav-links" id="desktopNavCategories" aria-label="Vegetable categories"></nav>
+
+      <!-- Header Actions: Login/Profile + Track Order + Cart -->
+      <div class="nav-actions">
+        <button
+          type="button"
+          id="authNavBtn"
+          class="auth-nav-btn"
+          aria-label="Customer login or profile"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" stroke-linecap="round" />
+          </svg>
+          <span id="authNavLabel">Login / Profile</span>
+        </button>
+
+        <button
+          type="button"
+          id="myOrdersBtn"
+          class="track-nav-btn"
+          aria-label="My orders"
+          aria-controls="myOrdersModal"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 7h12l1 13H5L6 7z" stroke-linejoin="round" />
+            <path d="M9 7V5a3 3 0 0 1 6 0v2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>My Orders</span>
+        </button>
+
+        <button
+          type="button"
+          id="cartToggleBtn"
+          class="cart-btn"
+          aria-label="Open shopping cart"
+          aria-controls="cartDrawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 6h15l-1.5 9h-12z" stroke-linejoin="round" />
+            <path d="M6 6L5 3H2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="9.5" cy="19.5" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="18" cy="19.5" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+          <span class="cart-btn-label">Cart</span>
+          <span id="cartCountBadge" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Category Strip inside Sticky Header (Populated dynamically from Google Sheet) -->
+    <div class="mobile-nav-strip" aria-label="Quick category links">
+      <div class="container mobile-nav-scroll" id="mobileNavCategories"></div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="hero-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Fast Delivery within 30 Mins &bull; Free delivery on orders ₹199 &amp; above
+          </span>
+          <h1>Freshly Chopped, Hygienically Packed, Ready to Cook</h1>
+          <p class="hero-subtitle">
+            Save 45+ minutes in the kitchen every day. We hand-pick farm-fresh vegetables,
+            triple-wash them in RO water, chop to uniform perfection, and bring them to your door — Fast Delivery within 30 Mins &bull; Delivery within 5 km of Sargam Park Society, Near Sarita Society, Surat.
+          </p>
+          <div class="hero-actions">
+            <a href="#products" class="btn btn-primary btn-lg">
+              Shop Now
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a href="#how-fresh" class="btn btn-outline btn-lg">Why Freshcut?</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric">
+              <strong>30 Mins</strong>
+              <span>Fast Delivery</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric">
+              <strong>4-Step</strong>
+              <span>Order Tracking</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric">
+              <strong>0%</strong>
+              <span>Preservatives</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-card-art">
+            <img
+              id="heroBannerImg"
+              src="https://lh3.googleusercontent.com/d/1ylhCyMaYnXC1FX_pbXP7F7SZ_3_BnNmP=w1000"
+              alt="Lakhdatar Freshcut Veggies — Freshly Cut Daily. Ready to Cook."
+              class="hero-photo"
+              referrerpolicy="no-referrer"
+              data-drive-id="1ylhCyMaYnXC1FX_pbXP7F7SZ_3_BnNmP"
+            />
+          </div>
+          <div class="hero-badges-row">
+            <div class="hero-float-badge hero-badge-left">
+              <strong>250g / 500g / 1kg</strong>
+              <span>Zero Wastage</span>
+            </div>
+            <div class="hero-float-badge hero-badge-right">
+              <strong>RO Triple Washed</strong>
+              <span>Vacuum Sealed Pack</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Badges -->
+    <section class="trust-section" id="how-fresh" aria-label="Our freshness promises">
+      <div class="container">
+        <div class="trust-grid">
+          <div class="trust-card">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z" stroke-linejoin="round" />
+                <path d="M9.5 12l2 2 3.5-4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div>
+              <h3>100% Hygienic</h3>
+              <p>Gloved, hairnetted prep in sanitized food-grade kitchens</p>
+            </div>
+          </div>
+
+          <div class="trust-card">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z" stroke-linejoin="round" />
+                <path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <h3>Triple Washed</h3>
+              <p>Cleaned in 3 stages with RO purified water &amp; spin-dried</p>
+            </div>
+          </div>
+
+          <div class="trust-card">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="13" height="10" rx="2" />
+                <path d="M15 9h4l3 3v4h-7V9z" stroke-linejoin="round" />
+                <circle cx="7" cy="18" r="2" />
+                <circle cx="18" cy="18" r="2" />
+              </svg>
+            </div>
+            <div>
+              <h3>Fast Delivery within 30 Mins</h3>
+              <p>Delivery within 5 km of Sargam Park Society, Near Sarita Society, Surat &bull; Free delivery on orders ₹199 &amp; above</p>
+            </div>
+          </div>
+
+          <div class="trust-card">
+            <div class="trust-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 8C8 10 5.9 16.2 3.8 20.2M20 4c-4 1-7.5 3.5-9 7.5 4.5 1.5 8-1.5 9-7.5z" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M4 4l16 16" stroke-linecap="round" opacity="0.25" />
+              </svg>
+            </div>
+            <div>
+              <h3>No Preservatives</h3>
+              <p>100% natural fresh veggies with zero chemicals or dip washes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Section: Category Filter + Product Grid -->
+    <section class="catalog-section" id="products">
+      <div class="container">
+        <div class="catalog-header">
+          <div>
+            <h2>Freshcut Daily Menu</h2>
+            <p class="catalog-subtitle">Pick a quick weight, enter custom grams (min. 100g), or add ready packs straight to your cart.</p>
+          </div>
+          <p class="product-count" id="productCountText">Showing 10 items</p>
+        </div>
+
+        <!-- Category Filter Tabs (Populated dynamically from Google Sheet) -->
+        <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Filter vegetables by category"></div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid"></div>
+
+        <!-- Empty Search State -->
+        <div class="empty-catalog" id="emptyCatalog" hidden>
+          <p>No cut vegetables matched your search. Try another keyword or reset filters.</p>
+          <button type="button" id="resetFiltersBtn" class="btn btn-outline">Show All Products</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-text-footer">
+          <div class="footer-brand-head">
+            <img
+              src="https://lh3.googleusercontent.com/d/1FAC8S1OqJvmZjPR3qqxG__ejqV-Gnrgm=w1000"
+              alt="Lakhdatar Freshcut Veggies Logo"
+              class="footer-brand-logo"
+              referrerpolicy="no-referrer"
+              data-drive-id="1FAC8S1OqJvmZjPR3qqxG__ejqV-Gnrgm"
+            />
+            <strong>Lakhdatar Freshcut Veggies</strong>
+          </div>
+          <p>
+            Making everyday Indian cooking faster, cleaner, and stress-free. Every pack is washed thrice,
+            chopped hygienically after ordering, and delivered fresh to your home.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Fast Delivery</h4>
+        <ul class="footer-info-list">
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round" />
+            </svg>
+            <span>Fast Delivery within 30 Mins &bull; Free delivery on orders ₹199 &amp; above</span>
+          </li>
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" stroke-linejoin="round" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+            <span><strong>Delivery Area:</strong> Delivery within 5 km of Sargam Park Society, Near Sarita Society, Surat</span>
+          </li>
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span><strong>Operating Hours:</strong> 7:00 AM - 10:00 PM Daily</span>
+          </li>
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 7h12l1 13H5L6 7z" stroke-linejoin="round" />
+              <path d="M9 7V5a3 3 0 0 1 6 0v2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span><strong>Order Tracking:</strong> 4-step live status via My Orders</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact &amp; Prep Kitchen</h4>
+        <ul class="footer-info-list">
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" stroke-linejoin="round" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+            <span><strong>Prep Kitchen:</strong> 41, 3rd Floor, Sargam Park Society, Aai Mata Road, Parvat Patiya, Surat - 395010</span>
+          </li>
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" stroke-linejoin="round" />
+            </svg>
+            <span><strong>WhatsApp &amp; Call:</strong> <a href="tel:+917734913712">+91 77349 13712</a></span>
+          </li>
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M3 7l9 6 9-6" stroke-linejoin="round" />
+            </svg>
+            <span><strong>Email:</strong> <a href="mailto:lakhdatar.solutions.com+orders@gmail.com">lakhdatar.solutions.com+orders@gmail.com</a></span>
+          </li>
+          <li class="footer-info-item">
+            <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 13v-1a8 8 0 0 1 16 0v1" stroke-linecap="round" />
+              <rect x="2" y="13" width="4" height="6" rx="1.5" />
+              <rect x="18" y="13" width="4" height="6" rx="1.5" />
+            </svg>
+            <span><strong>Support Hours:</strong> 7:00 AM - 10:00 PM Daily</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p>&copy; <span id="currentYear">2026</span> Lakhdatar Freshcut Veggies &bull; All Rights Reserved</p>
+        <p>100% Hygienic &bull; Triple Washed &bull; No Preservatives</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Backdrop Overlay -->
+  <div class="overlay" id="overlay" hidden></div>
+
+  <!-- Slide-out Shopping Cart -->
+  <aside
+    class="cart-drawer"
+    id="cartDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cartDrawerTitle"
+    aria-hidden="true"
+  >
+    <div class="cart-header">
+      <div>
+        <h2 id="cartDrawerTitle">Your Freshcut Cart</h2>
+        <p class="cart-header-sub" id="cartItemSummary">0 items selected</p>
+      </div>
+      <button type="button" id="closeCartBtn" class="icon-close-btn" aria-label="Close cart">&times;</button>
+    </div>
+
+    <div class="cart-edit-banner" id="cartEditBanner" hidden>
+      <span id="cartEditLabel">Editing Order #LFV-0000</span>
+      <button type="button" id="cancelEditOrderBtn" class="btn btn-outline btn-sm">Cancel Edit</button>
+    </div>
+
+    <div class="cart-body" id="cartItemsContainer">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="cart-footer" id="cartFooter">
+      <div class="cart-delivery-note" id="cartDeliveryNote">
+        Free delivery on orders ₹199 &amp; above
+      </div>
+      <div class="coupon-box cart-coupon-box" id="cartCouponBox" data-coupon-box="cart">
+        <div class="coupon-offers-wrap" data-coupon-offers="cart" hidden></div>
+        <div class="coupon-input-row">
+          <input
+            type="text"
+            class="coupon-code-input"
+            id="cartCouponInput"
+            data-coupon-input="cart"
+            placeholder="COUPON CODE"
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-primary btn-sm coupon-apply-btn" data-action="apply-coupon" data-context="cart">
+            Apply
+          </button>
+          <button type="button" class="btn btn-outline btn-sm coupon-remove-btn" data-action="remove-coupon" hidden>
+            Remove
+          </button>
+        </div>
+        <div class="coupon-applied-badge" data-coupon-badge="cart" hidden></div>
+        <p class="coupon-error-msg" data-coupon-error="cart" hidden></p>
+      </div>
+      <div class="cart-summary-rows">
+        <div class="summary-row">
+          <span>Item Subtotal</span>
+          <span id="cartSubtotal">₹0</span>
+        </div>
+        <div class="summary-row">
+          <span id="cartPackingLabel">Packing Charges (₹2 &times; 0 items)</span>
+          <span id="cartPackingFee">₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery Fee</span>
+          <span id="cartDeliveryFee">₹0</span>
+        </div>
+        <div class="summary-row" id="cartFastDeliveryRow">
+          <span id="cartFastDeliveryLabel">Fast Delivery Fee (30 Mins)</span>
+          <span id="cartFastDeliveryFee">₹0</span>
+        </div>
+        <p class="fast-delivery-tip" id="cartFastDeliveryTip" hidden>
+          Switch to Pre-Order at Checkout to save ₹10
+        </p>
+        <div class="summary-row discount-row" id="cartDiscountRow" hidden>
+          <span id="cartDiscountLabel">Coupon Discount</span>
+          <span id="cartDiscountAmount">- ₹0</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Grand Total</span>
+          <span id="cartTotal">₹0</span>
+        </div>
+      </div>
+      <button type="button" id="openCheckoutBtn" class="btn btn-primary btn-block" disabled>
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Simple Checkout Modal -->
+  <div
+    class="modal"
+    id="checkoutModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkoutModalTitle"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="checkoutModalTitle">Complete Your Order</h2>
+          <p class="modal-subtitle">Fast Delivery within 30 Mins &bull; Send order directly on WhatsApp.</p>
+        </div>
+        <button type="button" id="closeCheckoutBtn" class="icon-close-btn" aria-label="Close checkout">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="express-banner" id="checkoutExpressBanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span><strong>Fast Delivery within 30 Mins</strong> &mdash; Freshly cut &amp; dispatched right away!</span>
+        </div>
+
+        <div class="checkout-order-box" id="checkoutOrderSummary">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="coupon-box checkout-coupon-box" id="checkoutCouponBox" data-coupon-box="checkout">
+          <div class="coupon-offers-wrap" data-coupon-offers="checkout" hidden></div>
+          <div class="coupon-input-row">
+            <input
+              type="text"
+              class="coupon-code-input"
+              id="checkoutCouponInput"
+              data-coupon-input="checkout"
+              placeholder="COUPON CODE"
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn-primary btn-sm coupon-apply-btn" data-action="apply-coupon" data-context="checkout">
+              Apply
+            </button>
+            <button type="button" class="btn btn-outline btn-sm coupon-remove-btn" data-action="remove-coupon" hidden>
+              Remove
+            </button>
+          </div>
+          <div class="coupon-applied-badge" data-coupon-badge="checkout" hidden></div>
+          <p class="coupon-error-msg" data-coupon-error="checkout" hidden></p>
+        </div>
+
+        <form id="checkoutForm" novalidate>
+          <div class="form-group">
+            <label for="customerName">Customer Name <span class="req">*</span></label>
+            <input
+              type="text"
+              id="customerName"
+              name="customerName"
+              placeholder="e.g. Priya Sharma"
+              required
+            />
+            <span class="field-error" id="nameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="customerMobile">Mobile Number <span class="req">*</span></label>
+            <input
+              type="tel"
+              id="customerMobile"
+              name="customerMobile"
+              placeholder="10-digit mobile number (e.g. 9876543210)"
+              inputmode="numeric"
+              maxlength="13"
+              required
+            />
+            <span class="field-error" id="mobileError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="deliveryAddress">Full Delivery Address <span class="req">*</span></label>
+            <textarea
+              id="deliveryAddress"
+              name="deliveryAddress"
+              rows="3"
+              placeholder="House/Flat No., Street, Landmark, Locality"
+              required
+            ></textarea>
+            <span class="field-error" id="addressError"></span>
+          </div>
+
+          <div class="location-pin-box" data-location-box="checkout">
+            <button
+              type="button"
+              class="btn btn-outline btn-block location-detect-btn"
+              data-action="detect-location"
+              data-context="checkout"
+            >
+              &#128205; Detect My Location (For Exact Delivery Fee)
+            </button>
+            <div class="location-status-badge" id="checkoutLocationBadge" hidden></div>
+            <div class="delivery-radius-alert" id="checkoutRadiusAlert" role="alert" hidden>
+              <p class="delivery-radius-alert-msg"></p>
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="delivery-bulk-link"
+              >Need bulk/event delivery? Ask on WhatsApp</a>
+            </div>
+            <span class="field-error location-error" id="checkoutLocationError"></span>
+            <div class="approx-distance-row">
+              <label for="checkoutApproxDistance">Or select approx. distance from Sargam Park Society:</label>
+              <select
+                id="checkoutApproxDistance"
+                class="approx-distance-select"
+                data-action="approx-distance"
+                data-context="checkout"
+              >
+                <option value="">Select distance</option>
+                <option value="1">1 km</option>
+                <option value="2">2 km</option>
+                <option value="3">3 km</option>
+                <option value="4">4 km</option>
+                <option value="5">5 km</option>
+                <option value="6">More than 5 km (Not Deliverable)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="delivery-schedule-box" id="deliveryScheduleBox">
+            <span class="schedule-section-label">When do you want your delivery?</span>
+            <div class="schedule-options-grid" role="radiogroup" aria-label="Delivery timing choice">
+              <label class="schedule-option-card active" id="scheduleInstantCard">
+                <input
+                  type="radio"
+                  name="deliveryScheduleMode"
+                  value="instant"
+                  id="scheduleModeInstant"
+                  checked
+                />
+                <span class="schedule-option-content">
+                  <strong>Fast Delivery (Within 30 Mins)</strong>
+                  <small>Freshly chopped &amp; dispatched immediately</small>
+                  <span class="schedule-fee-badge fast">+ ₹10 Fast Fee</span>
+                </span>
+              </label>
+
+              <label class="schedule-option-card" id="schedulePreorderCard">
+                <input
+                  type="radio"
+                  name="deliveryScheduleMode"
+                  value="scheduled"
+                  id="scheduleModeScheduled"
+                />
+                <span class="schedule-option-content">
+                  <strong>Pre-Order / Schedule Time</strong>
+                  <small>Book tonight for fresh morning delivery!</small>
+                  <span class="schedule-fee-badge save">₹0 Extra (Save ₹10)</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="schedule-fields-row" id="scheduleFieldsRow" hidden>
+              <div class="form-group">
+                <label for="scheduleDaySelect">Delivery Day</label>
+                <select id="scheduleDaySelect" class="schedule-select"></select>
+              </div>
+              <div class="form-group">
+                <label for="scheduleTimeSelect">Preferred Delivery Time</label>
+                <select id="scheduleTimeSelect" class="schedule-select">
+                  <option value="07:30 AM">07:30 AM</option>
+                  <option value="08:00 AM" selected>08:00 AM</option>
+                  <option value="08:30 AM">08:30 AM</option>
+                  <option value="09:00 AM">09:00 AM</option>
+                  <option value="09:30 AM">09:30 AM</option>
+                  <option value="10:00 AM">10:00 AM</option>
+                  <option value="11:00 AM">11:00 AM</option>
+                  <option value="12:00 PM">12:00 PM</option>
+                  <option value="05:00 PM">05:00 PM</option>
+                  <option value="06:00 PM">06:00 PM</option>
+                  <option value="07:00 PM">07:00 PM</option>
+                  <option value="08:00 PM">08:00 PM</option>
+                  <option value="09:00 PM">09:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <p class="schedule-helper-note" id="scheduleHelperNote">
+              Pre-orders are available for tomorrow &amp; upcoming days only. For delivery today, please choose Fast Delivery (Within 30 Mins).
+            </p>
+          </div>
+
+          <div class="save-profile-box" id="guestSaveProfileGroup">
+            <label class="checkbox-row">
+              <input type="checkbox" id="saveProfileOnCheckout" checked />
+              <span>Save profile for faster checkout next time</span>
+            </label>
+            <div class="form-group checkout-pin-group" id="checkoutPinGroup">
+              <label for="checkoutPin">Create 4-Digit PIN <span class="req">*</span></label>
+              <input
+                type="password"
+                id="checkoutPin"
+                name="checkoutPin"
+                placeholder="4-digit PIN (e.g. 1234)"
+                inputmode="numeric"
+                maxlength="4"
+                autocomplete="new-password"
+              />
+              <span class="field-error" id="checkoutPinError"></span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-whatsapp btn-block" id="whatsappSubmitBtn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.04 2a9.94 9.94 0 0 0-8.46 15.17L2 22l4.98-1.53A9.94 9.94 0 1 0 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1-2.41.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.15.12.32.02.52-.1.2-.15.32-.29.49-.14.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.13.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z" />
+            </svg>
+            Place Order on WhatsApp
+          </button>
+        </form>
+
+        <!-- Order Confirmation Screen -->
+        <div class="order-sent-box" id="orderSentBox" hidden>
+          <div class="confirm-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3>Order Confirmed!</h3>
+          <p class="confirm-order-id">Order ID: <strong id="sentOrderId">LFV-0000</strong></p>
+          <div class="fast-delivery-pill" id="sentOrderSchedulePill">Instant (30 Mins)</div>
+
+          <div class="order-sent-actions">
+            <button type="button" id="trackLiveOrderBtn" class="btn btn-primary btn-block">
+              View My Orders
+            </button>
+            <a id="fallbackWhatsappLink" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-block">
+              Open WhatsApp Order
+            </a>
+            <button type="button" id="clearAfterOrderBtn" class="btn btn-outline btn-block">
+              Continue Shopping
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders Modal (Active Live Orders + Completed Orders Toggle) -->
+  <div
+    class="modal"
+    id="myOrdersModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="myOrdersModalTitle"
+    hidden
+  >
+    <div class="modal-card track-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="myOrdersModalTitle">My Orders</h2>
+          <p class="modal-subtitle" id="myOrdersSubtitle">Live orders &amp; real-time 4-step progress.</p>
+        </div>
+        <div class="my-orders-header-actions">
+          <button type="button" id="toggleOrdersModeBtn" class="btn btn-outline btn-sm">
+            Completed Orders
+          </button>
+          <button type="button" id="closeMyOrdersBtn" class="icon-close-btn" aria-label="Close my orders">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="myOrdersList" class="my-orders-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login & Create Profile) -->
+  <div
+    class="modal"
+    id="authModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="authModalTitle"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="authModalTitle">Customer Account</h2>
+          <p class="modal-subtitle">Sign in or create your profile for 1-tap checkout &amp; order history.</p>
+        </div>
+        <button type="button" id="closeAuthBtn" class="icon-close-btn" aria-label="Close account modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-tab="login">
+            Login
+          </button>
+          <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="register">
+            Create Profile
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="loginMobile">10-Digit Mobile Number <span class="req">*</span></label>
+            <input
+              type="tel"
+              id="loginMobile"
+              placeholder="e.g. 9876543210"
+              inputmode="numeric"
+              maxlength="13"
+              required
+            />
+            <span class="field-error" id="loginMobileError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPin">4-Digit PIN <span class="req">*</span></label>
+            <input
+              type="password"
+              id="loginPin"
+              placeholder="Enter 4-digit PIN"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="current-password"
+              required
+            />
+            <span class="field-error" id="loginPinError"></span>
+          </div>
+
+          <span class="field-error auth-form-error" id="loginFormError"></span>
+
+          <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">
+            Login to My Account
+          </button>
+        </form>
+
+        <!-- Create Profile Form -->
+        <form id="registerForm" novalidate hidden>
+          <div class="form-group">
+            <label for="regName">Full Name <span class="req">*</span></label>
+            <input type="text" id="regName" placeholder="e.g. Priya Sharma" required />
+            <span class="field-error" id="regNameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="regMobile">10-Digit Mobile Number <span class="req">*</span></label>
+            <input
+              type="tel"
+              id="regMobile"
+              placeholder="e.g. 9876543210"
+              inputmode="numeric"
+              maxlength="13"
+              required
+            />
+            <span class="field-error" id="regMobileError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="regPin">4-Digit PIN <span class="req">*</span></label>
+            <input
+              type="password"
+              id="regPin"
+              placeholder="Set a 4-digit PIN (e.g. 1234)"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="new-password"
+              required
+            />
+            <span class="field-error" id="regPinError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="regAddress">Full Delivery Address <span class="req">*</span></label>
+            <textarea
+              id="regAddress"
+              rows="3"
+              placeholder="House/Flat No., Street, Landmark, Locality"
+              required
+            ></textarea>
+            <span class="field-error" id="regAddressError"></span>
+          </div>
+
+          <div class="location-pin-box" data-location-box="register">
+            <button
+              type="button"
+              class="btn btn-outline btn-block location-detect-btn"
+              data-action="detect-location"
+              data-context="register"
+            >
+              &#128205; Detect My Location (For Exact Delivery Fee)
+            </button>
+            <div class="location-status-badge" id="regLocationBadge" hidden></div>
+            <div class="delivery-radius-alert" id="regRadiusAlert" role="alert" hidden>
+              <p class="delivery-radius-alert-msg"></p>
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="delivery-bulk-link"
+              >Need bulk/event delivery? Ask on WhatsApp</a>
+            </div>
+            <span class="field-error location-error" id="regLocationError"></span>
+            <div class="approx-distance-row">
+              <label for="regApproxDistance">Or select approx. distance from Sargam Park Society:</label>
+              <select
+                id="regApproxDistance"
+                class="approx-distance-select"
+                data-action="approx-distance"
+                data-context="register"
+              >
+                <option value="">Select distance</option>
+                <option value="1">1 km</option>
+                <option value="2">2 km</option>
+                <option value="3">3 km</option>
+                <option value="4">4 km</option>
+                <option value="5">5 km</option>
+                <option value="6">More than 5 km (Not Deliverable)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="regSubmitBtn">
+            Create Profile &amp; Login
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Profile Modal (Logged In) -->
+  <div
+    class="modal"
+    id="profileModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="profileModalTitle"
+    hidden
+  >
+    <div class="modal-card profile-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="profileModalTitle">My Profile</h2>
+          <p class="modal-subtitle">Manage your saved delivery details.</p>
+        </div>
+        <button type="button" id="closeProfileBtn" class="icon-close-btn" aria-label="Close profile">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <section class="profile-info-card">
+          <div class="profile-card-head">
+            <div>
+              <h3 id="profileDisplayName">Customer</h3>
+              <p id="profileDisplayMobile">+91 —</p>
+            </div>
+            <button type="button" id="toggleEditProfileBtn" class="btn btn-outline btn-sm">
+              Edit Details
+            </button>
+          </div>
+
+          <div id="profileAddressView" class="profile-address-view">
+            <span>Saved Delivery Address</span>
+            <p id="profileDisplayAddress">—</p>
+            <div class="location-status-badge profile-loc-badge" id="profileSavedLocationBadge" hidden></div>
+            <div class="delivery-radius-alert profile-loc-alert" id="profileRadiusAlert" role="alert" hidden>
+              <p class="delivery-radius-alert-msg"></p>
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="delivery-bulk-link"
+              >Need bulk/event delivery? Ask on WhatsApp</a>
+            </div>
+          </div>
+
+          <form id="editProfileForm" class="edit-profile-form" hidden novalidate>
+            <div class="form-group">
+              <label for="editProfileName">Full Name <span class="req">*</span></label>
+              <input type="text" id="editProfileName" required />
+              <span class="field-error" id="editNameError"></span>
+            </div>
+            <div class="form-group">
+              <label for="editProfileAddress">Delivery Address <span class="req">*</span></label>
+              <textarea id="editProfileAddress" rows="3" required></textarea>
+              <span class="field-error" id="editAddressError"></span>
+            </div>
+
+            <div class="location-pin-box" data-location-box="editProfile">
+              <button
+                type="button"
+                class="btn btn-outline btn-block location-detect-btn"
+                data-action="detect-location"
+                data-context="editProfile"
+              >
+                &#128205; Detect My Location (For Exact Delivery Fee)
+              </button>
+              <div class="location-status-badge" id="editLocationBadge" hidden></div>
+              <div class="delivery-radius-alert" id="editRadiusAlert" role="alert" hidden>
+                <p class="delivery-radius-alert-msg"></p>
+                <a
+                  href="#"
+                  target="_blank"
+                  rel="noopener"
+                  class="delivery-bulk-link"
+                >Need bulk/event delivery? Ask on WhatsApp</a>
+              </div>
+              <span class="field-error location-error" id="editLocationError"></span>
+              <div class="approx-distance-row">
+                <label for="editApproxDistance">Or select approx. distance from Sargam Park Society:</label>
+                <select
+                  id="editApproxDistance"
+                  class="approx-distance-select"
+                  data-action="approx-distance"
+                  data-context="editProfile"
+                >
+                  <option value="">Select distance</option>
+                  <option value="1">1 km</option>
+                  <option value="2">2 km</option>
+                  <option value="3">3 km</option>
+                  <option value="4">4 km</option>
+                  <option value="5">5 km</option>
+                  <option value="6">More than 5 km (Not Deliverable)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="edit-profile-actions">
+              <button type="submit" class="btn btn-primary" id="saveProfileChangesBtn">Save Changes</button>
+              <button type="button" class="btn btn-outline" id="cancelEditProfileBtn">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <button type="button" id="logoutBtn" class="btn btn-danger btn-block">
+          Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
