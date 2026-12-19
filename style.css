@@ -2429,6 +2429,147 @@ a {
   text-align: right;
 }
 
+.order-items-block {
+  display: grid;
+  gap: 6px;
+}
+
+.order-section-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.order-items-empty {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.order-parsed-items-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.order-parsed-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--text-main);
+}
+
+.order-parsed-item-name {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.order-item-dot {
+  color: var(--green-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.order-item-qty-pill {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: var(--green-light);
+  border: 1px solid var(--green-border);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.order-charges-divider {
+  border-top: 1px dashed #d7e8d8;
+  margin-block: 2px;
+}
+
+.order-charges-list {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.order-charge-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.35;
+}
+
+.order-charge-label {
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.order-charge-value {
+  color: var(--text-main);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.order-charge-value.is-green {
+  color: #2e7d32;
+  font-weight: 700;
+}
+
+.order-map-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.order-card-summary {
+  border-top: 1px solid #d7e8d8;
+  padding-top: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.order-card-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.order-card-schedule-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.order-card-schedule-row span {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.order-card-schedule-row strong {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
 .track-waiting-box {
   padding: 18px 16px;
   border-radius: var(--radius-sm);

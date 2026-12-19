@@ -2147,6 +2147,89 @@
     }
   }
 
+  function renderFormattedOrderDetails(rawItemsStr) {
+    const raw = String(rawItemsStr || "").trim();
+    if (!raw || raw === "—") {
+      return `
+        <div class="order-items-block">
+          <span class="order-section-eyebrow">ITEMS</span>
+          <p class="order-items-empty">—</p>
+        </div>
+      `;
+    }
+
+    const segments = raw
+      .split("|")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const itemsSegment = segments[0] || "";
+    const chargeSegments = segments.slice(1);
+
+    const parsedItems = itemsSegment
+      .split(/\s*(?:,|\r?\n)\s*/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    const itemsRowsHtml = parsedItems
+      .map((itemStr) => {
+        const qtyMatch = itemStr.match(/^(.*?)\s*[x×]\s*(\d+)\s*$/i);
+        const itemName = qtyMatch ? qtyMatch[1].trim() : itemStr;
+        const qtyBadge = qtyMatch ? `× ${qtyMatch[2]}` : "";
+        return `
+          <li class="order-parsed-item-row">
+            <span class="order-parsed-item-name"><span class="order-item-dot" aria-hidden="true">&bull;</span><span>${escapeHtml(itemName)}</span></span>
+            ${qtyBadge ? `<span class="order-item-qty-pill">${escapeHtml(qtyBadge)}</span>` : ""}
+          </li>
+        `;
+      })
+      .join("");
+
+    const chargesRowsHtml = chargeSegments
+      .map((segment) => {
+        const colonIndex = segment.indexOf(":");
+        if (colonIndex === -1) {
+          return `
+            <div class="order-charge-row">
+              <span class="order-charge-label">${escapeHtml(segment)}</span>
+              <span class="order-charge-value"></span>
+            </div>
+          `;
+        }
+        const label = segment.slice(0, colonIndex).trim();
+        const value = segment.slice(colonIndex + 1).trim();
+        const isMapUrl =
+          label.toLowerCase() === "map" && /^https?:\/\//i.test(value);
+        const isGreenHighlight =
+          label.toLowerCase().includes("discount") ||
+          value.toUpperCase().includes("FREE") ||
+          value.startsWith("-");
+
+        const valueMarkup = isMapUrl
+          ? `<a href="${escapeHtml(value)}" target="_blank" rel="noopener" class="order-charge-value is-green order-map-link">Open Map Pin</a>`
+          : `<span class="order-charge-value${isGreenHighlight ? " is-green" : ""}">${escapeHtml(value)}</span>`;
+
+        return `
+          <div class="order-charge-row">
+            <span class="order-charge-label">${escapeHtml(label)}</span>
+            ${valueMarkup}
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="order-items-block">
+        <span class="order-section-eyebrow">ITEMS</span>
+        <ul class="order-parsed-items-list">${itemsRowsHtml}</ul>
+      </div>
+      ${
+        chargesRowsHtml
+          ? `<div class="order-charges-divider" aria-hidden="true"></div><div class="order-charges-list">${chargesRowsHtml}</div>`
+          : ""
+      }
+    `;
+  }
+
   function renderMyOrdersList() {
     syncOrdersModeUI();
 
@@ -2222,16 +2305,13 @@
                   <h3 class="track-order-title">Order #${escapeHtml(order.orderId)}</h3>
                   <span class="track-status-pill ${pillClass}">${escapeHtml(stageLabel)}</span>
                 </div>
-                <div class="track-meta-grid">
-                  <div class="track-meta-row">
-                    <span>Items</span>
-                    <strong>${escapeHtml(order.items)}</strong>
-                  </div>
-                  <div class="track-meta-row">
+                ${renderFormattedOrderDetails(order.items)}
+                <div class="order-card-summary">
+                  <div class="order-card-total-row">
                     <span>Total</span>
                     <strong>${totalDisplay}</strong>
                   </div>
-                  <div class="track-meta-row">
+                  <div class="order-card-schedule-row">
                     <span>Delivery Schedule</span>
                     <strong>${escapeHtml(order.schedule)}</strong>
                   </div>
