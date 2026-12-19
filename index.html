@@ -13,12 +13,18 @@
     type="image/png"
     href="https://lh3.googleusercontent.com/d/1FAC8S1OqJvmZjPR3qqxG__ejqV-Gnrgm=w1000"
   />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2E7D32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Lakhdatar" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -30,7 +36,7 @@
   <!-- Sticky Navbar -->
   <header class="navbar" id="navbar">
     <div class="container navbar-inner">
-      <a href="#top" class="brand" aria-label="Lakhdatar Freshcut Veggies Home">
+      <a href="#home" class="brand" aria-label="Lakhdatar Freshcut Veggies Home">
         <img
           src="https://lh3.googleusercontent.com/d/1FAC8S1OqJvmZjPR3qqxG__ejqV-Gnrgm=w1000"
           alt="Lakhdatar Freshcut Veggies Logo"
@@ -44,35 +50,7 @@
         </span>
       </a>
 
-      <!-- Search Bar -->
-      <div class="search-wrap" role="search">
-        <label for="searchInput" class="sr-only">Search vegetables</label>
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
-        </svg>
-        <input
-          type="search"
-          id="searchInput"
-          class="search-input"
-          placeholder="Search onion, tomato, bhindi, salad..."
-          autocomplete="off"
-        />
-        <button
-          type="button"
-          id="clearSearchBtn"
-          class="search-clear"
-          aria-label="Clear search"
-          hidden
-        >
-          &times;
-        </button>
-      </div>
-
-      <!-- Desktop Category Links (Populated dynamically from Google Sheet) -->
-      <nav class="nav-links" id="desktopNavCategories" aria-label="Vegetable categories"></nav>
-
-      <!-- Header Actions: Login/Profile + Track Order + Cart -->
+      <!-- Header Actions: Login/Profile + My Orders + Cart -->
       <div class="nav-actions">
         <button
           type="button"
@@ -121,15 +99,45 @@
       </div>
     </div>
 
-    <!-- Mobile Quick Category Strip inside Sticky Header (Populated dynamically from Google Sheet) -->
-    <div class="mobile-nav-strip" aria-label="Quick category links">
-      <div class="container mobile-nav-scroll" id="mobileNavCategories"></div>
-    </div>
+    <!-- Slim Quick-Navigation Bar -->
+    <nav class="quick-nav-bar" id="quickNavBar" aria-label="Quick section navigation">
+      <div class="container quick-nav-inner">
+        <a href="#home" class="quick-nav-link active" data-section="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5 9.5V20h14V9.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Home</span>
+        </a>
+        <a href="#products" class="quick-nav-link" data-section="products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="7" height="7" rx="1.5" />
+            <rect x="14" y="4" width="7" height="7" rx="1.5" />
+            <rect x="3" y="13" width="7" height="7" rx="1.5" />
+            <rect x="14" y="13" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Products</span>
+        </a>
+        <a href="#delivery-map" class="quick-nav-link" data-section="delivery-map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" stroke-linejoin="round" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+          <span>Map</span>
+        </a>
+        <a href="#contact" class="quick-nav-link" data-section="contact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" stroke-linejoin="round" />
+          </svg>
+          <span>Contact</span>
+        </a>
+      </div>
+    </nav>
   </header>
 
   <main id="top">
     <!-- Hero Banner -->
-    <section class="hero">
+    <section class="hero" id="home">
       <div class="container hero-grid">
         <div class="hero-content">
           <span class="hero-pill">
@@ -139,7 +147,7 @@
           <h1>Freshly Chopped, Hygienically Packed, Ready to Cook</h1>
           <p class="hero-subtitle">
             Save 45+ minutes in the kitchen every day. We hand-pick farm-fresh vegetables,
-            triple-wash them in RO water, chop to uniform perfection, and bring them to your door — Fast Delivery within 30 Mins &bull; Delivery within 5 km of Sargam Park Society, Near Sarita Society, Surat.
+            triple-wash them in RO water, chop to uniform perfection, and bring them to your door — Fast Delivery within 30 Mins &bull; Delivery within 2 km of Sargam Park Society, Near Sarita Society, Surat.
           </p>
           <div class="hero-actions">
             <a href="#products" class="btn btn-primary btn-lg">
@@ -149,6 +157,14 @@
               </svg>
             </a>
             <a href="#how-fresh" class="btn btn-outline btn-lg">Why Freshcut?</a>
+            <button type="button" id="heroInstallBtn" class="btn btn-install btn-lg" data-action="install-app">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                <path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="12" cy="18" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Install App</span>
+            </button>
           </div>
           <div class="hero-metrics">
             <div class="metric">
@@ -234,7 +250,7 @@
             </div>
             <div>
               <h3>Fast Delivery within 30 Mins</h3>
-              <p>Delivery within 5 km of Sargam Park Society, Near Sarita Society, Surat &bull; Free delivery on orders ₹199 &amp; above</p>
+              <p>Delivery within 2 km of Sargam Park Society, Near Sarita Society, Surat &bull; Free delivery on orders ₹199 &amp; above</p>
             </div>
           </div>
 
@@ -265,6 +281,34 @@
           <p class="product-count" id="productCountText">Showing 10 items</p>
         </div>
 
+        <!-- Product Search Bar Inside Products Section -->
+        <div class="catalog-search-row">
+          <div class="search-wrap" role="search">
+            <label for="searchInput" class="sr-only">Search vegetables</label>
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              name="searchVegetables"
+              class="search-input"
+              placeholder="Search onion, tomato, bhindi, salad..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="search-clear"
+              aria-label="Clear search"
+              hidden
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+
         <!-- Category Filter Tabs (Populated dynamically from Google Sheet) -->
         <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Filter vegetables by category"></div>
 
@@ -278,10 +322,67 @@
         </div>
       </div>
     </section>
+
+    <!-- Interactive Shop Location & 2 km Delivery Area Map -->
+    <section class="delivery-map-section" id="delivery-map" aria-labelledby="deliveryAreaHeading">
+      <div class="container">
+        <div class="delivery-map-header">
+          <h2 id="deliveryAreaHeading">Our Prep Kitchen &amp; 2 km Delivery Area</h2>
+          <p class="delivery-map-subtitle">
+            Freshly cut veggies prepared daily and delivered within 2 km of Sargam Park Society, Near Sarita Society, Surat.
+          </p>
+        </div>
+
+        <div class="delivery-map-grid">
+          <div class="shop-map-column">
+            <div class="shop-map-frame">
+              <div id="shopDeliveryMap" class="shop-delivery-map" aria-label="Interactive 2 km delivery area map"></div>
+            </div>
+            <div class="shop-map-actions">
+              <button type="button" id="checkMapLocationBtn" class="btn btn-primary">
+                &#128205; Check My Location on Map
+              </button>
+              <span class="map-location-badge" id="mapLocationBadge" hidden></span>
+            </div>
+            <span class="field-error map-location-error" id="mapLocationError"></span>
+          </div>
+
+          <aside class="shop-info-card">
+            <h3>Kitchen &amp; Service Details</h3>
+            <ul class="shop-info-list">
+              <li>
+                <span class="shop-info-label">Prep Kitchen</span>
+                <strong>41, 3rd Floor, Sargam Park Society, Aai Mata Road, Parvat Patiya, Surat - 395010</strong>
+              </li>
+              <li>
+                <span class="shop-info-label">Delivery Zone</span>
+                <strong>Delivery within 2 km of Sargam Park Society, Near Sarita Society, Surat</strong>
+              </li>
+              <li>
+                <span class="shop-info-label">Operating &amp; Support Hours</span>
+                <strong>7:00 AM - 10:00 PM Daily</strong>
+              </li>
+            </ul>
+            <p class="shop-map-note">
+              <em>Map circle shows approx. 2 km aerial radius; checkout fee uses road distance (₹10/km).</em>
+            </p>
+            <a
+              id="openKitchenGoogleMapsBtn"
+              href="https://maps.google.com/?q=21.1965142,72.855827"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-outline btn-block"
+            >
+              Open in Google Maps
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
-  <footer class="footer">
+  <footer class="footer" id="contact">
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="brand-text-footer">
@@ -299,6 +400,16 @@
             Making everyday Indian cooking faster, cleaner, and stress-free. Every pack is washed thrice,
             chopped hygienically after ordering, and delivered fresh to your home.
           </p>
+          <div class="footer-install-wrap" data-install-container>
+            <button type="button" id="footerInstallBtn" class="btn btn-install footer-install-btn" data-action="install-app">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                <path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="12" cy="18" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Download Our App</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -316,7 +427,7 @@
               <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" stroke-linejoin="round" />
               <circle cx="12" cy="11" r="2.2" />
             </svg>
-            <span><strong>Delivery Area:</strong> Delivery within 5 km of Sargam Park Society, Near Sarita Society, Surat</span>
+            <span><strong>Delivery Area:</strong> Delivery within 2 km of Sargam Park Society, Near Sarita Society, Surat</span>
           </li>
           <li class="footer-info-item">
             <svg class="footer-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -587,12 +698,11 @@
                 data-context="checkout"
               >
                 <option value="">Select distance</option>
+                <option value="0.5">0.5 km</option>
                 <option value="1">1 km</option>
+                <option value="1.5">1.5 km</option>
                 <option value="2">2 km</option>
-                <option value="3">3 km</option>
-                <option value="4">4 km</option>
-                <option value="5">5 km</option>
-                <option value="6">More than 5 km (Not Deliverable)</option>
+                <option value="3">More than 2 km (Not Deliverable)</option>
               </select>
             </div>
           </div>
@@ -884,12 +994,11 @@
                 data-context="register"
               >
                 <option value="">Select distance</option>
+                <option value="0.5">0.5 km</option>
                 <option value="1">1 km</option>
+                <option value="1.5">1.5 km</option>
                 <option value="2">2 km</option>
-                <option value="3">3 km</option>
-                <option value="4">4 km</option>
-                <option value="5">5 km</option>
-                <option value="6">More than 5 km (Not Deliverable)</option>
+                <option value="3">More than 2 km (Not Deliverable)</option>
               </select>
             </div>
           </div>
@@ -988,12 +1097,11 @@
                   data-context="editProfile"
                 >
                   <option value="">Select distance</option>
+                  <option value="0.5">0.5 km</option>
                   <option value="1">1 km</option>
+                  <option value="1.5">1.5 km</option>
                   <option value="2">2 km</option>
-                  <option value="3">3 km</option>
-                  <option value="4">4 km</option>
-                  <option value="5">5 km</option>
-                  <option value="6">More than 5 km (Not Deliverable)</option>
+                  <option value="3">More than 2 km (Not Deliverable)</option>
                 </select>
               </div>
             </div>
@@ -1012,9 +1120,47 @@
     </div>
   </div>
 
+  <!-- Install App Guide Modal (iOS Safari / Fallback Browser Instructions) -->
+  <div
+    class="modal"
+    id="installGuideModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="installGuideTitle"
+    hidden
+  >
+    <div class="modal-card install-guide-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="installGuideTitle">Install Lakhdatar App</h2>
+          <p class="modal-subtitle" id="installGuideSubtitle">Add to your Home Screen for fast 1-tap ordering.</p>
+        </div>
+        <button type="button" id="closeInstallGuideBtn" class="icon-close-btn" aria-label="Close install instructions">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="install-guide-brand">
+          <img
+            src="images/icon-192.png"
+            alt="Lakhdatar Freshcut Veggies App Icon"
+            class="install-guide-icon"
+          />
+          <div>
+            <strong>Lakhdatar Freshcut Veggies</strong>
+            <span>Fast Delivery &bull; Zero Play Store Needed</span>
+          </div>
+        </div>
+        <ol class="install-guide-steps" id="installGuideSteps"></ol>
+        <button type="button" id="closeInstallGuideBottomBtn" class="btn btn-primary btn-block">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Feedback -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -4,10 +4,10 @@
   const WHATSAPP_NUMBER = "917734913712";
   const GOOGLE_SCRIPT_URL =
     "https://script.google.com/macros/s/AKfycbz0bW-aGDZ-29HlYtpzRtxisTrf2WuHoeyUH6AVI-7e2aoulMiHt4JrqRLqgwVZgMCWTQ/exec";
-  const KITCHEN_LAT = 21.196562;
-  const KITCHEN_LNG = 72.855767;
+  const KITCHEN_LAT = 21.1965142;
+  const KITCHEN_LNG = 72.855827;
   const RATE_PER_KM = 10;
-  const MAX_DELIVERY_KM = 5;
+  const MAX_DELIVERY_KM = 2;
   const FREE_DELIVERY_THRESHOLD = 199;
   const DELIVERY_FEE = 10;
   const FAST_DELIVERY_EXTRA = 10;
@@ -230,6 +230,15 @@
   const editRadiusAlert = document.getElementById("editRadiusAlert");
   const editLocationError = document.getElementById("editLocationError");
   const editApproxDistance = document.getElementById("editApproxDistance");
+
+  const shopDeliveryMapEl = document.getElementById("shopDeliveryMap");
+  const checkMapLocationBtn = document.getElementById("checkMapLocationBtn");
+  const mapLocationBadge = document.getElementById("mapLocationBadge");
+  const mapLocationError = document.getElementById("mapLocationError");
+  const openKitchenGoogleMapsBtn = document.getElementById("openKitchenGoogleMapsBtn");
+  let shopMap = null;
+  let shopRadiusCircle = null;
+  let customerMapMarker = null;
 
   const customerNameInput = document.getElementById("customerName");
   const customerMobileInput = document.getElementById("customerMobile");
@@ -491,7 +500,7 @@
 
   function getRadiusWarningText(loc) {
     if (!isDistanceOutOfRadius(loc)) return "";
-    return `Sorry! Your location is ${loc.distanceKm.toFixed(1)} km away. Delivery within ${MAX_DELIVERY_KM} km of Sargam Park Society, Near Sarita Society, Surat only.`;
+    return `Sorry! Your location is ${loc.distanceKm.toFixed(1)} km away. Currently, we only deliver within ${MAX_DELIVERY_KM} km of Sargam Park Society, Near Sarita Society, Surat.`;
   }
 
   function buildBulkInquiryWhatsAppUrl(distanceKm) {
@@ -563,8 +572,11 @@
       deliveryLocation.source === "manual" && deliveryLocation.distanceKm
         ? String(
             deliveryLocation.distanceKm > MAX_DELIVERY_KM
-              ? 6
-              : Math.min(MAX_DELIVERY_KM, Math.max(1, Math.round(deliveryLocation.distanceKm)))
+              ? 3
+              : Math.min(
+                  MAX_DELIVERY_KM,
+                  Math.max(0.5, Math.round(deliveryLocation.distanceKm * 2) / 2)
+                )
           )
         : "";
 
@@ -1763,7 +1775,8 @@
       !checkoutModal.hidden ||
       !myOrdersModal.hidden ||
       !authModal.hidden ||
-      !profileModal.hidden;
+      !profileModal.hidden ||
+      (installGuideModal && !installGuideModal.hidden);
     overlay.hidden = !anyOpen;
   }
 
@@ -3049,6 +3062,7 @@
     closeMyOrdersModal();
     closeAuthModal();
     closeProfileModal();
+    closeInstallGuideModal();
   });
 
   document.addEventListener("keydown", (event) => {
@@ -3059,6 +3073,7 @@
       closeMyOrdersModal();
       closeAuthModal();
       closeProfileModal();
+      closeInstallGuideModal();
     }
   });
 
@@ -3530,6 +3545,396 @@
     scheduleModeScheduled.addEventListener("change", handleScheduleModeChange);
   }
 
+  function createPinDivIcon(fillColor) {
+    return L.divIcon({
+      className: "shop-map-pin-icon",
+      html: `<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg"><path d="M15 0C6.716 0 0 6.716 0 15c0 10.5 15 25 15 25s15-14.5 15-25C30 6.716 23.284 0 15 0z" fill="${fillColor}" stroke="#FFFFFF" stroke-width="2"/><circle cx="15" cy="14" r="5.5" fill="#FFFFFF"/></svg>`,
+      iconSize: [30, 40],
+      iconAnchor: [15, 40],
+      popupAnchor: [0, -34]
+    });
+  }
+
+  function initShopDeliveryMap() {
+    if (openKitchenGoogleMapsBtn) {
+      openKitchenGoogleMapsBtn.href = `https://maps.google.com/?q=${KITCHEN_LAT},${KITCHEN_LNG}`;
+    }
+    if (!shopDeliveryMapEl || typeof L === "undefined" || shopMap) return;
+
+    try {
+      shopMap = L.map(shopDeliveryMapEl, {
+        center: [KITCHEN_LAT, KITCHEN_LNG],
+        zoom: 14,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(shopMap);
+
+      const kitchenMarker = L.marker([KITCHEN_LAT, KITCHEN_LNG], {
+        icon: createPinDivIcon("#2E7D32")
+      }).addTo(shopMap);
+      kitchenMarker.bindPopup(
+        "<strong>Lakhdatar Freshcut Veggies — Prep Kitchen</strong><br>41, 3rd Floor, Sargam Park Society, Aai Mata Road, Parvat Patiya, Surat - 395010"
+      );
+
+      shopRadiusCircle = L.circle([KITCHEN_LAT, KITCHEN_LNG], {
+        radius: MAX_DELIVERY_KM * 1000,
+        color: "#2E7D32",
+        fillColor: "#4CAF50",
+        fillOpacity: 0.16,
+        weight: 2
+      }).addTo(shopMap);
+
+      shopMap.fitBounds(shopRadiusCircle.getBounds(), { padding: [24, 24] });
+    } catch {
+      // Fail gracefully if Leaflet or tiles are unavailable
+    }
+  }
+
+  function updateMapLocationStatusBadge(distanceKm) {
+    if (!mapLocationBadge) return;
+    if (!Number.isFinite(distanceKm) || distanceKm <= 0) {
+      mapLocationBadge.hidden = true;
+      return;
+    }
+    const isInside = distanceKm <= MAX_DELIVERY_KM;
+    mapLocationBadge.className = `map-location-badge ${isInside ? "available" : "outside"}`;
+    mapLocationBadge.textContent = isInside
+      ? `Delivery Available • ${distanceKm.toFixed(1)} km from kitchen`
+      : `Outside ${MAX_DELIVERY_KM} km Zone • ${distanceKm.toFixed(1)} km away`;
+    mapLocationBadge.hidden = false;
+  }
+
+  function plotCustomerOnShopMap(lat, lng, distanceKm) {
+    updateMapLocationStatusBadge(distanceKm);
+    if (!shopMap || typeof L === "undefined") return;
+
+    const popupText =
+      distanceKm <= MAX_DELIVERY_KM
+        ? `<strong>Your Location</strong><br>Delivery Available • ${distanceKm.toFixed(1)} km from kitchen`
+        : `<strong>Your Location</strong><br>Outside ${MAX_DELIVERY_KM} km Zone • ${distanceKm.toFixed(1)} km away`;
+
+    if (customerMapMarker) {
+      customerMapMarker.setLatLng([lat, lng]).setPopupContent(popupText);
+    } else {
+      customerMapMarker = L.marker([lat, lng], {
+        icon: createPinDivIcon("#1976D2")
+      }).addTo(shopMap);
+      customerMapMarker.bindPopup(popupText);
+    }
+    customerMapMarker.openPopup();
+
+    const bothPinsBounds = L.latLngBounds([
+      [KITCHEN_LAT, KITCHEN_LNG],
+      [lat, lng]
+    ]);
+    shopMap.fitBounds(bothPinsBounds, { padding: [40, 40], maxZoom: 14 });
+  }
+
+  if (checkMapLocationBtn) {
+    checkMapLocationBtn.addEventListener("click", () => {
+      if (mapLocationError) mapLocationError.textContent = "";
+
+      if (!("geolocation" in navigator)) {
+        if (mapLocationError) {
+          mapLocationError.textContent = "GPS is not supported by your browser.";
+        }
+        return;
+      }
+
+      const originalHtml = checkMapLocationBtn.innerHTML;
+      checkMapLocationBtn.disabled = true;
+      checkMapLocationBtn.textContent = "Locating on map...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const lat = Number(position.coords.latitude.toFixed(6));
+          const lng = Number(position.coords.longitude.toFixed(6));
+          const distanceKm = await calculateRoadDistanceKm(lat, lng);
+
+          deliveryLocation = { lat, lng, distanceKm, source: "gps" };
+          if (currentUser) {
+            saveUserProfileLocal({ ...currentUser, lat, lng, distanceKm });
+          }
+
+          syncAllLocationUIs();
+          renderCart();
+          if (!checkoutModal.hidden) {
+            renderCheckoutSummary();
+          }
+          plotCustomerOnShopMap(lat, lng, distanceKm);
+
+          checkMapLocationBtn.disabled = false;
+          checkMapLocationBtn.innerHTML = originalHtml;
+          showToast(
+            distanceKm <= MAX_DELIVERY_KM
+              ? `Delivery available • ${distanceKm.toFixed(1)} km from kitchen`
+              : `Outside ${MAX_DELIVERY_KM} km zone (${distanceKm.toFixed(1)} km away)`
+          );
+        },
+        (err) => {
+          checkMapLocationBtn.disabled = false;
+          checkMapLocationBtn.innerHTML = originalHtml;
+          let msg = "Could not detect GPS location. Please allow location permission.";
+          if (err.code === err.PERMISSION_DENIED) {
+            msg = "Location permission denied. Please enable GPS to view your pin on the map.";
+          }
+          if (mapLocationError) mapLocationError.textContent = msg;
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 12000,
+          maximumAge: 0
+        }
+      );
+    });
+  }
+
+  const navbarEl = document.getElementById("navbar");
+  const quickNavLinks = document.querySelectorAll(".quick-nav-link");
+  const trackedSectionIds = ["home", "products", "delivery-map", "contact"];
+  const trackedSections = trackedSectionIds
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  let manualNavLockUntil = 0;
+
+  function getHeaderScrollOffset() {
+    const headerHeight = navbarEl ? navbarEl.offsetHeight : 96;
+    return headerHeight + 10;
+  }
+
+  function syncSectionScrollOffsets() {
+    const marginTop = `${getHeaderScrollOffset()}px`;
+    trackedSections.forEach((sec) => {
+      sec.style.scrollMarginTop = marginTop;
+    });
+    document.documentElement.style.scrollPaddingTop = marginTop;
+  }
+
+  function setActiveQuickNav(sectionId) {
+    quickNavLinks.forEach((link) => {
+      link.classList.toggle("active", link.dataset.section === sectionId);
+    });
+  }
+
+  function updateActiveQuickNavFromPosition() {
+    if (Date.now() < manualNavLockUntil || trackedSections.length === 0) return;
+
+    if (window.scrollY < 40) {
+      setActiveQuickNav("home");
+      return;
+    }
+
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+      setActiveQuickNav("contact");
+      return;
+    }
+
+    const probeY = Math.max(getHeaderScrollOffset() + 140, Math.round(window.innerHeight * 0.35));
+    let activeId = trackedSections[0].id;
+    trackedSections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= probeY) {
+        activeId = sec.id;
+      }
+    });
+    setActiveQuickNav(activeId);
+  }
+
+  function initQuickNavigation() {
+    syncSectionScrollOffsets();
+    window.addEventListener("resize", syncSectionScrollOffsets);
+
+    quickNavLinks.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const targetId = link.dataset.section || (link.getAttribute("href") || "").replace(/^#/, "");
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (!targetEl) return;
+
+        event.preventDefault();
+        syncSectionScrollOffsets();
+        setActiveQuickNav(targetId);
+        manualNavLockUntil = Date.now() + 900;
+        if (targetId === "home") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        if (targetId === "delivery-map" && shopMap) {
+          setTimeout(() => {
+            shopMap.invalidateSize();
+          }, 380);
+        }
+      });
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.target.id === "delivery-map" && shopMap) {
+              shopMap.invalidateSize();
+            }
+          });
+          updateActiveQuickNavFromPosition();
+        },
+        {
+          rootMargin: "-90px 0px -35% 0px",
+          threshold: [0, 0.15, 0.4]
+        }
+      );
+      trackedSections.forEach((sec) => observer.observe(sec));
+    }
+
+    window.addEventListener("scroll", updateActiveQuickNavFromPosition, { passive: true });
+    updateActiveQuickNavFromPosition();
+  }
+
+  const installGuideModal = document.getElementById("installGuideModal");
+  const installGuideTitle = document.getElementById("installGuideTitle");
+  const installGuideSubtitle = document.getElementById("installGuideSubtitle");
+  const installGuideSteps = document.getElementById("installGuideSteps");
+  const closeInstallGuideBtn = document.getElementById("closeInstallGuideBtn");
+  const closeInstallGuideBottomBtn = document.getElementById("closeInstallGuideBottomBtn");
+  let deferredInstallPrompt = null;
+
+  function isAppInstalled() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIosDevice() {
+    const ua = navigator.userAgent || "";
+    return (
+      /iPad|iPhone|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    );
+  }
+
+  function syncInstallButtonsVisibility() {
+    const installed = isAppInstalled();
+    document.querySelectorAll('[data-action="install-app"]').forEach((btn) => {
+      btn.hidden = installed;
+    });
+    document.querySelectorAll("[data-install-container]").forEach((wrap) => {
+      wrap.hidden = installed;
+    });
+  }
+
+  function closeInstallGuideModal() {
+    if (!installGuideModal) return;
+    installGuideModal.hidden = true;
+    syncOverlayVisibility();
+  }
+
+  function openInstallGuideModal(mode = "fallback") {
+    if (!installGuideModal || !installGuideSteps) return;
+    closeCartDrawer();
+    closeCheckoutModal();
+    closeMyOrdersModal();
+    closeAuthModal();
+    closeProfileModal();
+
+    if (mode === "ios") {
+      if (installGuideTitle) installGuideTitle.textContent = "Install on iPhone / iPad";
+      if (installGuideSubtitle) {
+        installGuideSubtitle.textContent = "Follow these 3 quick steps in Safari:";
+      }
+      installGuideSteps.innerHTML = [
+        "Tap the Share icon (↑) at the bottom of Safari",
+        "Tap 'Add to Home Screen'",
+        "Tap 'Add'"
+      ]
+        .map((step) => `<li>${escapeHtml(step)}</li>`)
+        .join("");
+    } else {
+      if (installGuideTitle) installGuideTitle.textContent = "Add App to Home Screen";
+      if (installGuideSubtitle) {
+        installGuideSubtitle.textContent = "Install directly from your browser menu:";
+      }
+      installGuideSteps.innerHTML = [
+        "Tap the 3-dot menu (⋮) in the top corner",
+        "Tap 'Open in Chrome' (if opened from WhatsApp)",
+        "Tap 'Install app' or 'Add to Home screen'"
+      ]
+        .map((step) => `<li>${escapeHtml(step)}</li>`)
+        .join("");
+    }
+
+    installGuideModal.hidden = false;
+    syncOverlayVisibility();
+  }
+
+  async function handleInstallAppClick() {
+    if (isAppInstalled()) {
+      syncInstallButtonsVisibility();
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch {
+        // Ignore dismissed choice errors
+      }
+      deferredInstallPrompt = null;
+      syncInstallButtonsVisibility();
+      return;
+    }
+
+    if (isIosDevice()) {
+      openInstallGuideModal("ios");
+    } else {
+      openInstallGuideModal("fallback");
+    }
+  }
+
+  function initPwaSupport() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    syncInstallButtonsVisibility();
+
+    const standaloneMedia = window.matchMedia("(display-mode: standalone)");
+    if (standaloneMedia && typeof standaloneMedia.addEventListener === "function") {
+      standaloneMedia.addEventListener("change", syncInstallButtonsVisibility);
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      syncInstallButtonsVisibility();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      syncInstallButtonsVisibility();
+      closeInstallGuideModal();
+      showToast("App installed! Check your Home Screen.");
+    });
+
+    document.querySelectorAll('[data-action="install-app"]').forEach((btn) => {
+      btn.addEventListener("click", handleInstallAppClick);
+    });
+
+    if (closeInstallGuideBtn) {
+      closeInstallGuideBtn.addEventListener("click", closeInstallGuideModal);
+    }
+    if (closeInstallGuideBottomBtn) {
+      closeInstallGuideBottomBtn.addEventListener("click", closeInstallGuideModal);
+    }
+  }
+
   clearAfterOrderBtn.addEventListener("click", () => {
     orderSentBox.hidden = true;
     closeCheckoutModal();
@@ -3543,6 +3948,9 @@
   resetScheduleToDefault();
   renderCategoryTabs();
   renderCart();
+  initShopDeliveryMap();
+  initQuickNavigation();
+  initPwaSupport();
   ensureUserLocationDistance();
   recoverPreloadBrokenImages();
   fetchSettings();
