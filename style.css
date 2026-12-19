@@ -2706,13 +2706,64 @@ a {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.profile-identity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2e7d32, #43a047);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(46, 125, 50, 0.18);
+}
+
+.profile-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-avatar-circle img[hidden],
+.profile-avatar-initials[hidden],
+.profile-meta-pills[hidden],
+.profile-meta-pill[hidden],
+.photo-remove-link[hidden] {
+  display: none;
+}
+
+.profile-avatar-initials {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.profile-identity-meta {
+  min-width: 0;
+  flex: 1;
 }
 
 .profile-card-head h3 {
   margin: 0 0 2px;
   font-size: 1.05rem;
+  word-break: break-word;
 }
 
 .profile-card-head p {
@@ -2721,24 +2772,159 @@ a {
   color: var(--text-muted);
 }
 
+.profile-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.profile-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid var(--green-border);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--green-dark);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .profile-address-view span {
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--green-primary);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .profile-address-view p {
   margin: 0;
   font-size: 0.86rem;
+  line-height: 1.48;
   color: var(--text-main);
+  white-space: pre-line;
 }
 
 .edit-profile-form {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--green-border);
+}
+
+.profile-photo-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  background-color: #ffffff;
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius-sm);
+}
+
+.profile-photo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-photo-actions label.btn {
+  cursor: pointer;
+}
+
+.photo-remove-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--danger);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.photo-picker-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.field-group-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.gender-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.gender-pill {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.gender-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gender-pill span {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--green-border);
+  background-color: #ffffff;
+  color: var(--text-muted);
+  font-size: 0.79rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.gender-pill input:checked + span {
+  background-color: var(--green-primary);
+  border-color: var(--green-primary);
+  color: #ffffff;
+}
+
+.gender-pill input:focus-visible + span {
+  outline: 2px solid var(--green-primary);
+  outline-offset: 2px;
+}
+
+.address-lines-group {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--green-border);
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+.address-lines-group .form-group {
+  margin-bottom: 9px;
+}
+
+.address-lines-group .form-group:last-of-type {
+  margin-bottom: 2px;
+}
+
+.sub-field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .edit-profile-actions {

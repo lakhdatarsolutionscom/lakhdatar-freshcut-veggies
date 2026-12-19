@@ -193,31 +193,58 @@
   const loginSubmitBtn = document.getElementById("loginSubmitBtn");
 
   const registerForm = document.getElementById("registerForm");
+  const regPhotoInput = document.getElementById("regPhotoInput");
+  const regPhotoPreviewImg = document.getElementById("regPhotoPreviewImg");
+  const regPhotoPreviewInitials = document.getElementById("regPhotoPreviewInitials");
+  const regRemovePhotoBtn = document.getElementById("regRemovePhotoBtn");
+  const regPhotoError = document.getElementById("regPhotoError");
   const regNameInput = document.getElementById("regName");
   const regMobileInput = document.getElementById("regMobile");
+  const regEmailInput = document.getElementById("regEmail");
   const regPinInput = document.getElementById("regPin");
-  const regAddressInput = document.getElementById("regAddress");
+  const regAddrLine1Input = document.getElementById("regAddrLine1");
+  const regAddrLine2Input = document.getElementById("regAddrLine2");
+  const regAddrLine3Input = document.getElementById("regAddrLine3");
   const regNameError = document.getElementById("regNameError");
   const regMobileError = document.getElementById("regMobileError");
+  const regEmailError = document.getElementById("regEmailError");
   const regPinError = document.getElementById("regPinError");
   const regAddressError = document.getElementById("regAddressError");
   const regSubmitBtn = document.getElementById("regSubmitBtn");
 
   const profileModal = document.getElementById("profileModal");
   const closeProfileBtn = document.getElementById("closeProfileBtn");
+  const profileDisplayAvatarImg = document.getElementById("profileDisplayAvatarImg");
+  const profileDisplayInitials = document.getElementById("profileDisplayInitials");
   const profileDisplayName = document.getElementById("profileDisplayName");
   const profileDisplayMobile = document.getElementById("profileDisplayMobile");
+  const profileMetaPills = document.getElementById("profileMetaPills");
+  const profileDisplayEmail = document.getElementById("profileDisplayEmail");
+  const profileDisplayGender = document.getElementById("profileDisplayGender");
   const profileDisplayAddress = document.getElementById("profileDisplayAddress");
   const profileAddressView = document.getElementById("profileAddressView");
   const toggleEditProfileBtn = document.getElementById("toggleEditProfileBtn");
   const editProfileForm = document.getElementById("editProfileForm");
+  const editPhotoInput = document.getElementById("editPhotoInput");
+  const editPhotoPreviewImg = document.getElementById("editPhotoPreviewImg");
+  const editPhotoPreviewInitials = document.getElementById("editPhotoPreviewInitials");
+  const editRemovePhotoBtn = document.getElementById("editRemovePhotoBtn");
+  const editPhotoError = document.getElementById("editPhotoError");
   const editProfileName = document.getElementById("editProfileName");
-  const editProfileAddress = document.getElementById("editProfileAddress");
+  const editProfileEmail = document.getElementById("editProfileEmail");
+  const editProfilePin = document.getElementById("editProfilePin");
+  const editAddrLine1Input = document.getElementById("editAddrLine1");
+  const editAddrLine2Input = document.getElementById("editAddrLine2");
+  const editAddrLine3Input = document.getElementById("editAddrLine3");
   const editNameError = document.getElementById("editNameError");
+  const editEmailError = document.getElementById("editEmailError");
+  const editPinError = document.getElementById("editPinError");
   const editAddressError = document.getElementById("editAddressError");
   const saveProfileChangesBtn = document.getElementById("saveProfileChangesBtn");
   const cancelEditProfileBtn = document.getElementById("cancelEditProfileBtn");
   const logoutBtn = document.getElementById("logoutBtn");
+  let regDraftPhotoDataUrl = "";
+  let editDraftPhotoDataUrl = "";
   const walletAvailableBalanceEl = document.getElementById("walletAvailableBalance");
   const walletTotalReferralsEl = document.getElementById("walletTotalReferrals");
   const walletTotalUsedEl = document.getElementById("walletTotalUsed");
@@ -324,6 +351,9 @@
         name: String(parsed.name).trim(),
         mobile: String(parsed.mobile).trim(),
         address: String(parsed.address).trim(),
+        email: String(parsed.email ?? "").trim(),
+        gender: String(parsed.gender ?? "").trim(),
+        photo: String(parsed.photo ?? "").trim(),
         pin: String(parsed.pin ?? "").trim(),
         lat: Number.isFinite(Number(parsed.lat)) ? Number(parsed.lat) : null,
         lng: Number.isFinite(Number(parsed.lng)) ? Number(parsed.lng) : null,
@@ -374,11 +404,31 @@
   }
 
   function saveUserProfileLocal(user) {
+    const existing =
+      currentUser &&
+      normalizeIndianMobile(currentUser.mobile) === normalizeIndianMobile(user.mobile)
+        ? currentUser
+        : null;
     currentUser = {
       name: String(user.name).trim(),
       mobile: String(user.mobile).trim(),
       address: String(user.address).trim(),
-      pin: String(user.pin ?? "").trim(),
+      email:
+        user.email !== undefined
+          ? String(user.email ?? "").trim()
+          : String(existing?.email ?? "").trim(),
+      gender:
+        user.gender !== undefined
+          ? String(user.gender ?? "").trim()
+          : String(existing?.gender ?? "").trim(),
+      photo:
+        user.photo !== undefined
+          ? String(user.photo ?? "").trim()
+          : String(existing?.photo ?? "").trim(),
+      pin:
+        user.pin !== undefined && String(user.pin).trim() !== ""
+          ? String(user.pin).trim()
+          : String(existing?.pin ?? "").trim(),
       lat: user.lat !== undefined && user.lat !== null && Number.isFinite(Number(user.lat)) ? Number(user.lat) : null,
       lng: user.lng !== undefined && user.lng !== null && Number.isFinite(Number(user.lng)) ? Number(user.lng) : null,
       distanceKm:
@@ -479,6 +529,9 @@
 
       const parsedLat = Number(profileData?.lat ?? profileData?.Lat);
       const parsedLng = Number(profileData?.lng ?? profileData?.Lng);
+      const incomingEmail = profileData?.email ?? profileData?.Email;
+      const incomingGender = profileData?.gender ?? profileData?.Gender;
+      const incomingPhoto = profileData?.photo ?? profileData?.Photo;
       const mergedProfile = {
         ...currentUser,
         name:
@@ -490,6 +543,18 @@
         address:
           String(profileData?.address ?? profileData?.Address ?? currentUser.address).trim() ||
           currentUser.address,
+        email:
+          incomingEmail !== undefined
+            ? String(incomingEmail ?? "").trim()
+            : String(currentUser.email ?? "").trim(),
+        gender:
+          incomingGender !== undefined
+            ? String(incomingGender ?? "").trim()
+            : String(currentUser.gender ?? "").trim(),
+        photo:
+          incomingPhoto !== undefined
+            ? String(incomingPhoto ?? "").trim()
+            : String(currentUser.photo ?? "").trim(),
         lat: Number.isFinite(parsedLat) && parsedLat !== 0 ? parsedLat : currentUser.lat,
         lng: Number.isFinite(parsedLng) && parsedLng !== 0 ? parsedLng : currentUser.lng,
         referralCode: String(
@@ -596,8 +661,11 @@
         action: "saveProfile",
         name: profile.name,
         mobile: profile.mobile,
-        pin: profile.pin,
+        pin: profile.pin ?? "",
         address: profile.address,
+        email: profile.email ?? "",
+        gender: profile.gender ?? "",
+        photo: profile.photo ?? "",
         lat: profile.lat ?? "",
         lng: profile.lng ?? ""
       })
@@ -2847,7 +2915,140 @@
     fetchMyOrders({ isAutoRefresh: true });
   }
 
-  // Auth & Customer Profile Modals
+  // Auth & Customer Profile Helpers
+  function getProfileInitials(name) {
+    const words = String(name || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (words.length >= 2) {
+      return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+    }
+    if (words.length === 1) {
+      return words[0].slice(0, 2).toUpperCase();
+    }
+    return "LF";
+  }
+
+  function renderAvatarPreview(imgEl, initialsEl, photoUrl, name, removeBtnEl = null) {
+    if (!imgEl || !initialsEl) return;
+    initialsEl.textContent = getProfileInitials(name);
+    const cleanPhoto = String(photoUrl || "").trim();
+    if (cleanPhoto) {
+      imgEl.onerror = () => {
+        imgEl.hidden = true;
+        imgEl.removeAttribute("src");
+        initialsEl.hidden = false;
+        if (removeBtnEl) removeBtnEl.hidden = true;
+      };
+      imgEl.src = cleanPhoto;
+      imgEl.hidden = false;
+      initialsEl.hidden = true;
+      if (removeBtnEl) removeBtnEl.hidden = false;
+    } else {
+      imgEl.hidden = true;
+      imgEl.removeAttribute("src");
+      initialsEl.hidden = false;
+      if (removeBtnEl) removeBtnEl.hidden = true;
+    }
+  }
+
+  function compressProfilePhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !String(file.type || "").startsWith("image/")) {
+        reject(new Error("Please select a valid image file."));
+        return;
+      }
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const width = img.naturalWidth || img.width;
+          const height = img.naturalHeight || img.height;
+          if (!width || !height) {
+            throw new Error("Could not read image dimensions.");
+          }
+          const side = Math.min(width, height);
+          const sx = Math.max(0, (width - side) / 2);
+          const sy = Math.max(0, (height - side) / 2);
+          const canvas = document.createElement("canvas");
+          canvas.width = 120;
+          canvas.height = 120;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            throw new Error("Canvas image processing is unavailable.");
+          }
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, 120, 120);
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, 120, 120);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+          resolve(dataUrl);
+        } catch (err) {
+          reject(err);
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error("Could not load the selected image."));
+      };
+      img.src = objectUrl;
+    });
+  }
+
+  function getSelectedRadioValue(radioName) {
+    const checked = document.querySelector(`input[name="${radioName}"]:checked`);
+    return checked ? String(checked.value).trim() : "";
+  }
+
+  function setSelectedRadioValue(radioName, value) {
+    const target = String(value || "").trim().toLowerCase();
+    document.querySelectorAll(`input[name="${radioName}"]`).forEach((input) => {
+      input.checked = target !== "" && input.value.trim().toLowerCase() === target;
+    });
+  }
+
+  function joinAddressLines(line1, line2, line3) {
+    return [line1, line2, line3]
+      .map((part) => String(part || "").trim())
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  function splitAddressToLines(address) {
+    const raw = String(address || "").trim();
+    if (!raw) return ["", "", ""];
+    if (raw.includes("\n")) {
+      const lines = raw
+        .split(/\r?\n/)
+        .map((part) => part.trim())
+        .filter(Boolean);
+      if (lines.length <= 3) {
+        return [lines[0] || "", lines[1] || "", lines[2] || ""];
+      }
+      return [lines[0], lines[1], lines.slice(2).join(", ")];
+    }
+    const parts = raw
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (parts.length <= 1) return [raw, "", ""];
+    if (parts.length === 2) return [parts[0], "", parts[1]];
+    if (parts.length === 3) return [parts[0], parts[1], parts[2]];
+    return [
+      parts.slice(0, Math.max(1, parts.length - 2)).join(", "),
+      parts[parts.length - 2] || "",
+      parts[parts.length - 1] || ""
+    ];
+  }
+
+  function isValidOptionalEmail(email) {
+    const trimmed = String(email || "").trim();
+    if (!trimmed) return true;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+  }
+
   function switchAuthTab(tabName) {
     authTabs.forEach((tab) => {
       const active = tab.dataset.authTab === tabName;
@@ -2865,11 +3066,21 @@
     loginFormError.textContent = "";
     regNameError.textContent = "";
     regMobileError.textContent = "";
+    if (regEmailError) regEmailError.textContent = "";
     regPinError.textContent = "";
     regAddressError.textContent = "";
-    [loginMobileInput, loginPinInput, regNameInput, regMobileInput, regPinInput, regAddressInput].forEach(
-      (el) => el.classList.remove("invalid")
-    );
+    if (regPhotoError) regPhotoError.textContent = "";
+    [
+      loginMobileInput,
+      loginPinInput,
+      regNameInput,
+      regMobileInput,
+      regEmailInput,
+      regPinInput,
+      regAddrLine1Input,
+      regAddrLine2Input,
+      regAddrLine3Input
+    ].forEach((el) => el && el.classList.remove("invalid"));
   }
 
   function openAuthModal(defaultTab = "login") {
@@ -2878,6 +3089,13 @@
     closeMyOrdersModal();
     closeProfileModal();
     switchAuthTab(defaultTab);
+    renderAvatarPreview(
+      regPhotoPreviewImg,
+      regPhotoPreviewInitials,
+      regDraftPhotoDataUrl,
+      regNameInput.value || "Lakhdatar",
+      regRemovePhotoBtn
+    );
     authModal.hidden = false;
     syncOverlayVisibility();
     if (defaultTab === "login") {
@@ -2895,11 +3113,48 @@
 
   function renderProfileInfo() {
     if (!currentUser) return;
+    renderAvatarPreview(
+      profileDisplayAvatarImg,
+      profileDisplayInitials,
+      currentUser.photo,
+      currentUser.name
+    );
     profileDisplayName.textContent = currentUser.name;
     profileDisplayMobile.textContent = `+91 ${currentUser.mobile}`;
+
+    const cleanEmail = String(currentUser.email || "").trim();
+    const cleanGender = String(currentUser.gender || "").trim();
+    if (profileDisplayEmail) {
+      profileDisplayEmail.textContent = cleanEmail ? `✉ ${cleanEmail}` : "";
+      profileDisplayEmail.hidden = !cleanEmail;
+    }
+    if (profileDisplayGender) {
+      profileDisplayGender.textContent = cleanGender ? `👤 ${cleanGender}` : "";
+      profileDisplayGender.hidden = !cleanGender;
+    }
+    if (profileMetaPills) {
+      profileMetaPills.hidden = !cleanEmail && !cleanGender;
+    }
+
     profileDisplayAddress.textContent = currentUser.address;
-    editProfileName.value = currentUser.name;
-    editProfileAddress.value = currentUser.address;
+    if (editProfileForm.hidden) {
+      editProfileName.value = currentUser.name;
+      if (editProfileEmail) editProfileEmail.value = cleanEmail;
+      setSelectedRadioValue("editGender", cleanGender);
+      if (editProfilePin) editProfilePin.value = "";
+      const [line1, line2, line3] = splitAddressToLines(currentUser.address);
+      if (editAddrLine1Input) editAddrLine1Input.value = line1;
+      if (editAddrLine2Input) editAddrLine2Input.value = line2;
+      if (editAddrLine3Input) editAddrLine3Input.value = line3;
+      editDraftPhotoDataUrl = String(currentUser.photo || "").trim();
+      renderAvatarPreview(
+        editPhotoPreviewImg,
+        editPhotoPreviewInitials,
+        editDraftPhotoDataUrl,
+        currentUser.name,
+        editRemovePhotoBtn
+      );
+    }
 
     const rewardBalance = Math.max(0, Math.round(Number(currentUser.rewardBalance) || 0));
     const totalReferrals = Math.max(0, Math.round(Number(currentUser.totalReferrals) || 0));
@@ -2927,17 +3182,45 @@
     syncAllLocationUIs();
   }
 
+  function clearEditProfileErrors() {
+    editNameError.textContent = "";
+    if (editEmailError) editEmailError.textContent = "";
+    if (editPinError) editPinError.textContent = "";
+    editAddressError.textContent = "";
+    if (editPhotoError) editPhotoError.textContent = "";
+    [
+      editProfileName,
+      editProfileEmail,
+      editProfilePin,
+      editAddrLine1Input,
+      editAddrLine2Input,
+      editAddrLine3Input
+    ].forEach((el) => el && el.classList.remove("invalid"));
+  }
+
   function toggleEditProfileForm(showEdit) {
     editProfileForm.hidden = !showEdit;
     profileAddressView.hidden = showEdit;
     toggleEditProfileBtn.hidden = showEdit;
-    editNameError.textContent = "";
-    editAddressError.textContent = "";
-    editProfileName.classList.remove("invalid");
-    editProfileAddress.classList.remove("invalid");
+    clearEditProfileErrors();
     if (showEdit && currentUser) {
       editProfileName.value = currentUser.name;
-      editProfileAddress.value = currentUser.address;
+      if (editProfileEmail) editProfileEmail.value = String(currentUser.email || "").trim();
+      setSelectedRadioValue("editGender", currentUser.gender || "");
+      if (editProfilePin) editProfilePin.value = "";
+      const [line1, line2, line3] = splitAddressToLines(currentUser.address);
+      if (editAddrLine1Input) editAddrLine1Input.value = line1;
+      if (editAddrLine2Input) editAddrLine2Input.value = line2;
+      if (editAddrLine3Input) editAddrLine3Input.value = line3;
+      editDraftPhotoDataUrl = String(currentUser.photo || "").trim();
+      if (editPhotoInput) editPhotoInput.value = "";
+      renderAvatarPreview(
+        editPhotoPreviewImg,
+        editPhotoPreviewInitials,
+        editDraftPhotoDataUrl,
+        currentUser.name,
+        editRemovePhotoBtn
+      );
       editProfileName.focus();
     }
   }
@@ -3524,6 +3807,9 @@
         name: profileName,
         mobile: String(profileData?.mobile ?? profileData?.Mobile ?? mobile).trim(),
         address: profileAddress,
+        email: String(profileData?.email ?? profileData?.Email ?? "").trim(),
+        gender: String(profileData?.gender ?? profileData?.Gender ?? "").trim(),
+        photo: String(profileData?.photo ?? profileData?.Photo ?? "").trim(),
         pin,
         lat: Number.isFinite(parsedLat) && parsedLat !== 0 ? parsedLat : null,
         lng: Number.isFinite(parsedLng) && parsedLng !== 0 ? parsedLng : null,
@@ -3564,14 +3850,118 @@
     }
   });
 
+  if (regPhotoInput) {
+    regPhotoInput.addEventListener("change", async () => {
+      if (regPhotoError) regPhotoError.textContent = "";
+      const file = regPhotoInput.files?.[0];
+      if (!file) return;
+      try {
+        regDraftPhotoDataUrl = await compressProfilePhotoFile(file);
+        renderAvatarPreview(
+          regPhotoPreviewImg,
+          regPhotoPreviewInitials,
+          regDraftPhotoDataUrl,
+          regNameInput.value || "Lakhdatar",
+          regRemovePhotoBtn
+        );
+      } catch (err) {
+        if (regPhotoError) {
+          regPhotoError.textContent = err?.message || "Could not process selected photo.";
+        }
+      }
+    });
+  }
+
+  if (regRemovePhotoBtn) {
+    regRemovePhotoBtn.addEventListener("click", () => {
+      regDraftPhotoDataUrl = "";
+      if (regPhotoInput) regPhotoInput.value = "";
+      if (regPhotoError) regPhotoError.textContent = "";
+      renderAvatarPreview(
+        regPhotoPreviewImg,
+        regPhotoPreviewInitials,
+        "",
+        regNameInput.value || "Lakhdatar",
+        regRemovePhotoBtn
+      );
+    });
+  }
+
+  regNameInput.addEventListener("input", () => {
+    if (!regDraftPhotoDataUrl) {
+      renderAvatarPreview(
+        regPhotoPreviewImg,
+        regPhotoPreviewInitials,
+        "",
+        regNameInput.value || "Lakhdatar",
+        regRemovePhotoBtn
+      );
+    }
+  });
+
+  if (editPhotoInput) {
+    editPhotoInput.addEventListener("change", async () => {
+      if (editPhotoError) editPhotoError.textContent = "";
+      const file = editPhotoInput.files?.[0];
+      if (!file) return;
+      try {
+        editDraftPhotoDataUrl = await compressProfilePhotoFile(file);
+        renderAvatarPreview(
+          editPhotoPreviewImg,
+          editPhotoPreviewInitials,
+          editDraftPhotoDataUrl,
+          editProfileName.value || currentUser?.name || "Lakhdatar",
+          editRemovePhotoBtn
+        );
+      } catch (err) {
+        if (editPhotoError) {
+          editPhotoError.textContent = err?.message || "Could not process selected photo.";
+        }
+      }
+    });
+  }
+
+  if (editRemovePhotoBtn) {
+    editRemovePhotoBtn.addEventListener("click", () => {
+      editDraftPhotoDataUrl = "";
+      if (editPhotoInput) editPhotoInput.value = "";
+      if (editPhotoError) editPhotoError.textContent = "";
+      renderAvatarPreview(
+        editPhotoPreviewImg,
+        editPhotoPreviewInitials,
+        "",
+        editProfileName.value || currentUser?.name || "Lakhdatar",
+        editRemovePhotoBtn
+      );
+    });
+  }
+
+  editProfileName.addEventListener("input", () => {
+    if (!editDraftPhotoDataUrl) {
+      renderAvatarPreview(
+        editPhotoPreviewImg,
+        editPhotoPreviewInitials,
+        "",
+        editProfileName.value || currentUser?.name || "Lakhdatar",
+        editRemovePhotoBtn
+      );
+    }
+  });
+
   registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearAuthErrors();
 
     const name = regNameInput.value.trim();
     const mobile = normalizeIndianMobile(regMobileInput.value.trim());
+    const email = regEmailInput ? regEmailInput.value.trim() : "";
+    const gender = getSelectedRadioValue("regGender");
     const pin = regPinInput.value.trim();
-    const address = regAddressInput.value.trim();
+    const addrLine1 = regAddrLine1Input ? regAddrLine1Input.value.trim() : "";
+    const addrLine2 = regAddrLine2Input ? regAddrLine2Input.value.trim() : "";
+    const addrLine3 = regAddrLine3Input ? regAddrLine3Input.value.trim() : "";
+    const address = joinAddressLines(addrLine1, addrLine2, addrLine3);
+    const photo = regDraftPhotoDataUrl;
 
     let valid = true;
     if (name.length < 2) {
@@ -3584,14 +3974,20 @@
       regMobileInput.classList.add("invalid");
       valid = false;
     }
+    if (!isValidOptionalEmail(email)) {
+      if (regEmailError) regEmailError.textContent = "Please enter a valid email address.";
+      if (regEmailInput) regEmailInput.classList.add("invalid");
+      valid = false;
+    }
     if (!/^\d{4}$/.test(pin)) {
       regPinError.textContent = "Create a 4-digit numeric PIN.";
       regPinInput.classList.add("invalid");
       valid = false;
     }
-    if (address.length < 10) {
-      regAddressError.textContent = "Please enter your complete house/flat & area address.";
-      regAddressInput.classList.add("invalid");
+    if (addrLine1.length < 2 || addrLine3.length < 2 || address.length < 8) {
+      regAddressError.textContent = "Please enter Flat/House No. and Area & Pincode.";
+      if (regAddrLine1Input && addrLine1.length < 2) regAddrLine1Input.classList.add("invalid");
+      if (regAddrLine3Input && addrLine3.length < 2) regAddrLine3Input.classList.add("invalid");
       valid = false;
     }
     if (!valid) return;
@@ -3604,6 +4000,9 @@
       mobile,
       pin,
       address,
+      email,
+      gender,
+      photo,
       lat: deliveryLocation.lat,
       lng: deliveryLocation.lng,
       distanceKm: deliveryLocation.distanceKm
@@ -3618,7 +4017,16 @@
     }
 
     saveUserProfileLocal(profile);
+    refreshCurrentUserProfile();
+    regDraftPhotoDataUrl = "";
     registerForm.reset();
+    renderAvatarPreview(
+      regPhotoPreviewImg,
+      regPhotoPreviewInitials,
+      "",
+      "Lakhdatar",
+      regRemovePhotoBtn
+    );
     const shouldOpenOrders = pendingOpenMyOrders;
     pendingOpenMyOrders = false;
     closeAuthModal();
@@ -3634,13 +4042,17 @@
   editProfileForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!currentUser) return;
-    editNameError.textContent = "";
-    editAddressError.textContent = "";
-    editProfileName.classList.remove("invalid");
-    editProfileAddress.classList.remove("invalid");
+    clearEditProfileErrors();
 
     const updatedName = editProfileName.value.trim();
-    const updatedAddress = editProfileAddress.value.trim();
+    const updatedEmail = editProfileEmail ? editProfileEmail.value.trim() : "";
+    const updatedGender = getSelectedRadioValue("editGender");
+    const newPin = editProfilePin ? editProfilePin.value.trim() : "";
+    const addrLine1 = editAddrLine1Input ? editAddrLine1Input.value.trim() : "";
+    const addrLine2 = editAddrLine2Input ? editAddrLine2Input.value.trim() : "";
+    const addrLine3 = editAddrLine3Input ? editAddrLine3Input.value.trim() : "";
+    const updatedAddress = joinAddressLines(addrLine1, addrLine2, addrLine3);
+    const updatedPhoto = editDraftPhotoDataUrl;
 
     let valid = true;
     if (updatedName.length < 2) {
@@ -3648,9 +4060,20 @@
       editProfileName.classList.add("invalid");
       valid = false;
     }
-    if (updatedAddress.length < 10) {
-      editAddressError.textContent = "Please enter your complete delivery address.";
-      editProfileAddress.classList.add("invalid");
+    if (!isValidOptionalEmail(updatedEmail)) {
+      if (editEmailError) editEmailError.textContent = "Please enter a valid email address.";
+      if (editProfileEmail) editProfileEmail.classList.add("invalid");
+      valid = false;
+    }
+    if (newPin !== "" && !/^\d{4}$/.test(newPin)) {
+      if (editPinError) editPinError.textContent = "PIN must be exactly 4 digits or left blank.";
+      if (editProfilePin) editProfilePin.classList.add("invalid");
+      valid = false;
+    }
+    if (addrLine1.length < 2 || addrLine3.length < 2 || updatedAddress.length < 8) {
+      editAddressError.textContent = "Please enter Flat/House No. and Area & Pincode.";
+      if (editAddrLine1Input && addrLine1.length < 2) editAddrLine1Input.classList.add("invalid");
+      if (editAddrLine3Input && addrLine3.length < 2) editAddrLine3Input.classList.add("invalid");
       valid = false;
     }
     if (!valid) return;
@@ -3659,10 +4082,14 @@
     saveProfileChangesBtn.textContent = "Saving...";
 
     const updatedProfile = {
+      ...currentUser,
       name: updatedName,
       mobile: currentUser.mobile,
-      pin: currentUser.pin,
+      pin: newPin || currentUser.pin || "",
       address: updatedAddress,
+      email: updatedEmail,
+      gender: updatedGender,
+      photo: updatedPhoto,
       lat: deliveryLocation.lat !== null ? deliveryLocation.lat : currentUser.lat,
       lng: deliveryLocation.lng !== null ? deliveryLocation.lng : currentUser.lng,
       distanceKm:
@@ -3681,6 +4108,7 @@
     }
 
     saveUserProfileLocal(updatedProfile);
+    await refreshCurrentUserProfile();
     renderProfileInfo();
     toggleEditProfileForm(false);
     showToast("Profile updated!");

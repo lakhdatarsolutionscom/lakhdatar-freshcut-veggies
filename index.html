@@ -980,6 +980,20 @@
 
         <!-- Create Profile Form -->
         <form id="registerForm" novalidate hidden>
+          <div class="profile-photo-picker" id="regPhotoPicker">
+            <div class="profile-avatar-circle" id="regPhotoPreviewWrap">
+              <img id="regPhotoPreviewImg" alt="Profile photo preview" hidden />
+              <span class="profile-avatar-initials" id="regPhotoPreviewInitials">LF</span>
+            </div>
+            <div class="profile-photo-actions">
+              <label for="regPhotoInput" class="btn btn-outline btn-sm">Change / Add Photo</label>
+              <input type="file" id="regPhotoInput" accept="image/*" hidden />
+              <button type="button" class="photo-remove-link" id="regRemovePhotoBtn" hidden>Remove Photo</button>
+              <span class="photo-picker-hint">Optional • Auto-cropped square</span>
+              <span class="field-error" id="regPhotoError"></span>
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="regName">Full Name <span class="req">*</span></label>
             <input type="text" id="regName" placeholder="e.g. Priya Sharma" required />
@@ -1000,6 +1014,39 @@
           </div>
 
           <div class="form-group">
+            <label for="regEmail">Email (Gmail)</label>
+            <input
+              type="email"
+              id="regEmail"
+              placeholder="example@gmail.com"
+              autocomplete="email"
+            />
+            <span class="field-error" id="regEmailError"></span>
+          </div>
+
+          <div class="form-group">
+            <span class="field-group-label">Gender</span>
+            <div class="gender-pills" role="radiogroup" aria-label="Select gender">
+              <label class="gender-pill">
+                <input type="radio" name="regGender" value="Male" />
+                <span>Male</span>
+              </label>
+              <label class="gender-pill">
+                <input type="radio" name="regGender" value="Female" />
+                <span>Female</span>
+              </label>
+              <label class="gender-pill">
+                <input type="radio" name="regGender" value="Other" />
+                <span>Other</span>
+              </label>
+              <label class="gender-pill">
+                <input type="radio" name="regGender" value="Prefer not to say" />
+                <span>Prefer not to say</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
             <label for="regPin">4-Digit PIN <span class="req">*</span></label>
             <input
               type="password"
@@ -1013,14 +1060,34 @@
             <span class="field-error" id="regPinError"></span>
           </div>
 
-          <div class="form-group">
-            <label for="regAddress">Full Delivery Address <span class="req">*</span></label>
-            <textarea
-              id="regAddress"
-              rows="3"
-              placeholder="House/Flat No., Street, Landmark, Locality"
-              required
-            ></textarea>
+          <div class="address-lines-group">
+            <span class="field-group-label">Delivery Address <span class="req">*</span></span>
+            <div class="form-group">
+              <label for="regAddrLine1" class="sub-field-label">Flat / House No., Floor &amp; Building / Society</label>
+              <input
+                type="text"
+                id="regAddrLine1"
+                placeholder="e.g. 41, 3rd Floor, Sargam Park Society"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="regAddrLine2" class="sub-field-label">Street / Road &amp; Landmark</label>
+              <input
+                type="text"
+                id="regAddrLine2"
+                placeholder="e.g. Aai Mata Road, Near Sarita Society"
+              />
+            </div>
+            <div class="form-group">
+              <label for="regAddrLine3" class="sub-field-label">Area &amp; Pincode</label>
+              <input
+                type="text"
+                id="regAddrLine3"
+                placeholder="e.g. Parvat Patiya, Surat - 395010"
+                required
+              />
+            </div>
             <span class="field-error" id="regAddressError"></span>
           </div>
 
@@ -1091,9 +1158,19 @@
       <div class="modal-body">
         <section class="profile-info-card">
           <div class="profile-card-head">
-            <div>
-              <h3 id="profileDisplayName">Customer</h3>
-              <p id="profileDisplayMobile">+91 —</p>
+            <div class="profile-identity-row">
+              <div class="profile-avatar-circle" id="profileAvatarWrap">
+                <img id="profileDisplayAvatarImg" alt="Customer profile photo" hidden />
+                <span class="profile-avatar-initials" id="profileDisplayInitials">LF</span>
+              </div>
+              <div class="profile-identity-meta">
+                <h3 id="profileDisplayName">Customer</h3>
+                <p id="profileDisplayMobile">+91 —</p>
+                <div class="profile-meta-pills" id="profileMetaPills" hidden>
+                  <span class="profile-meta-pill" id="profileDisplayEmail" hidden></span>
+                  <span class="profile-meta-pill" id="profileDisplayGender" hidden></span>
+                </div>
+              </div>
             </div>
             <button type="button" id="toggleEditProfileBtn" class="btn btn-outline btn-sm">
               Edit Details
@@ -1116,14 +1193,100 @@
           </div>
 
           <form id="editProfileForm" class="edit-profile-form" hidden novalidate>
+            <div class="profile-photo-picker" id="editPhotoPicker">
+              <div class="profile-avatar-circle" id="editPhotoPreviewWrap">
+                <img id="editPhotoPreviewImg" alt="Profile photo preview" hidden />
+                <span class="profile-avatar-initials" id="editPhotoPreviewInitials">LF</span>
+              </div>
+              <div class="profile-photo-actions">
+                <label for="editPhotoInput" class="btn btn-outline btn-sm">Change / Add Photo</label>
+                <input type="file" id="editPhotoInput" accept="image/*" hidden />
+                <button type="button" class="photo-remove-link" id="editRemovePhotoBtn" hidden>Remove Photo</button>
+                <span class="photo-picker-hint">Square cropped &amp; compressed automatically</span>
+                <span class="field-error" id="editPhotoError"></span>
+              </div>
+            </div>
+
             <div class="form-group">
               <label for="editProfileName">Full Name <span class="req">*</span></label>
               <input type="text" id="editProfileName" required />
               <span class="field-error" id="editNameError"></span>
             </div>
+
             <div class="form-group">
-              <label for="editProfileAddress">Delivery Address <span class="req">*</span></label>
-              <textarea id="editProfileAddress" rows="3" required></textarea>
+              <label for="editProfileEmail">Email (Gmail)</label>
+              <input
+                type="email"
+                id="editProfileEmail"
+                placeholder="example@gmail.com"
+                autocomplete="email"
+              />
+              <span class="field-error" id="editEmailError"></span>
+            </div>
+
+            <div class="form-group">
+              <span class="field-group-label">Gender</span>
+              <div class="gender-pills" role="radiogroup" aria-label="Select gender">
+                <label class="gender-pill">
+                  <input type="radio" name="editGender" value="Male" />
+                  <span>Male</span>
+                </label>
+                <label class="gender-pill">
+                  <input type="radio" name="editGender" value="Female" />
+                  <span>Female</span>
+                </label>
+                <label class="gender-pill">
+                  <input type="radio" name="editGender" value="Other" />
+                  <span>Other</span>
+                </label>
+                <label class="gender-pill">
+                  <input type="radio" name="editGender" value="Prefer not to say" />
+                  <span>Prefer not to say</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="editProfilePin">New 4-Digit PIN (Optional)</label>
+              <input
+                type="password"
+                id="editProfilePin"
+                placeholder="Leave blank to keep current PIN"
+                inputmode="numeric"
+                maxlength="4"
+                autocomplete="new-password"
+              />
+              <span class="field-error" id="editPinError"></span>
+            </div>
+
+            <div class="address-lines-group">
+              <span class="field-group-label">Delivery Address <span class="req">*</span></span>
+              <div class="form-group">
+                <label for="editAddrLine1" class="sub-field-label">Flat / House No., Floor &amp; Building / Society</label>
+                <input
+                  type="text"
+                  id="editAddrLine1"
+                  placeholder="e.g. 41, 3rd Floor, Sargam Park Society"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="editAddrLine2" class="sub-field-label">Street / Road &amp; Landmark</label>
+                <input
+                  type="text"
+                  id="editAddrLine2"
+                  placeholder="e.g. Aai Mata Road, Near Sarita Society"
+                />
+              </div>
+              <div class="form-group">
+                <label for="editAddrLine3" class="sub-field-label">Area &amp; Pincode</label>
+                <input
+                  type="text"
+                  id="editAddrLine3"
+                  placeholder="e.g. Parvat Patiya, Surat - 395010"
+                  required
+                />
+              </div>
               <span class="field-error" id="editAddressError"></span>
             </div>
 
