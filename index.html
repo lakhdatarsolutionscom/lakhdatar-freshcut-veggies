@@ -482,9 +482,20 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="container footer-bottom-inner">
-        <p>&copy; <span id="currentYear">2026</span> Lakhdatar Freshcut Veggies &bull; All Rights Reserved</p>
-        <p>100% Hygienic &bull; Triple Washed &bull; No Preservatives</p>
+      <div class="container footer-bottom-inner footer-bottom-stacked">
+        <nav class="footer-policy-links" aria-label="Policies and terms">
+          <a href="policy.html#terms">Terms &amp; Conditions</a>
+          <span class="footer-policy-sep" aria-hidden="true">&bull;</span>
+          <a href="policy.html#privacy">Privacy Policy</a>
+          <span class="footer-policy-sep" aria-hidden="true">&bull;</span>
+          <a href="policy.html#delivery">Delivery &amp; Pre-Order Policy</a>
+          <span class="footer-policy-sep" aria-hidden="true">&bull;</span>
+          <a href="policy.html#refund">Cancellation &amp; Refund Policy</a>
+        </nav>
+        <div class="footer-legal-row">
+          <p>&copy; <span id="currentYear">2026</span> Lakhdatar Freshcut Veggies &bull; All Rights Reserved</p>
+          <p>100% Hygienic &bull; Triple Washed &bull; No Preservatives</p>
+        </div>
       </div>
     </div>
   </footer>
@@ -543,6 +554,27 @@
         <div class="coupon-applied-badge" data-coupon-badge="cart" hidden></div>
         <p class="coupon-error-msg" data-coupon-error="cart" hidden></p>
       </div>
+      <div class="reward-wallet-box" id="cartRewardBox" data-reward-box="cart" hidden>
+        <div class="reward-wallet-head">
+          <span data-reward-balance-label>Available Reward Balance: ₹0</span>
+        </div>
+        <label class="reward-wallet-toggle">
+          <input type="checkbox" data-reward-toggle />
+          <span>Use Reward Balance on this order</span>
+        </label>
+        <div class="reward-wallet-input-row" data-reward-input-row hidden>
+          <label>Amount to use (₹)</label>
+          <input
+            type="number"
+            class="reward-amount-input"
+            data-reward-amount-input
+            min="1"
+            step="1"
+            inputmode="numeric"
+          />
+        </div>
+        <p class="reward-wallet-status" data-reward-status hidden></p>
+      </div>
       <div class="cart-summary-rows">
         <div class="summary-row">
           <span>Item Subtotal</span>
@@ -566,6 +598,10 @@
         <div class="summary-row discount-row" id="cartDiscountRow" hidden>
           <span id="cartDiscountLabel">Coupon Discount</span>
           <span id="cartDiscountAmount">- ₹0</span>
+        </div>
+        <div class="summary-row discount-row" id="cartRewardRow" hidden>
+          <span>Referral Reward Used</span>
+          <span id="cartRewardAmount">- ₹0</span>
         </div>
         <div class="summary-row total-row">
           <span>Grand Total</span>
@@ -629,6 +665,28 @@
           </div>
           <div class="coupon-applied-badge" data-coupon-badge="checkout" hidden></div>
           <p class="coupon-error-msg" data-coupon-error="checkout" hidden></p>
+        </div>
+
+        <div class="reward-wallet-box checkout-reward-box" id="checkoutRewardBox" data-reward-box="checkout" hidden>
+          <div class="reward-wallet-head">
+            <span data-reward-balance-label>Available Reward Balance: ₹0</span>
+          </div>
+          <label class="reward-wallet-toggle">
+            <input type="checkbox" data-reward-toggle />
+            <span>Use Reward Balance on this order</span>
+          </label>
+          <div class="reward-wallet-input-row" data-reward-input-row hidden>
+            <label>Amount to use (₹)</label>
+            <input
+              type="number"
+              class="reward-amount-input"
+              data-reward-amount-input
+              min="1"
+              step="1"
+              inputmode="numeric"
+            />
+          </div>
+          <p class="reward-wallet-status" data-reward-status hidden></p>
         </div>
 
         <form id="checkoutForm" novalidate>
@@ -1112,6 +1170,48 @@
               <button type="button" class="btn btn-outline" id="cancelEditProfileBtn">Cancel</button>
             </div>
           </form>
+        </section>
+
+        <!-- Refer & Earn Wallet Card -->
+        <section class="referral-wallet-card" id="referralWalletCard">
+          <div class="referral-wallet-header">
+            <h3>Refer &amp; Earn Wallet (₹10 / Order)</h3>
+            <p>
+              Share your code with friends &amp; family. Every time a new friend places their 1st order using your code,
+              you earn Flat ₹10 in your wallet (e.g., 10 friend orders = ₹100). Use your balance anytime on your orders!
+            </p>
+          </div>
+
+          <div class="wallet-stats-grid">
+            <div class="wallet-stat-box">
+              <span class="wallet-stat-label">Available Reward Balance</span>
+              <strong class="wallet-stat-balance" id="walletAvailableBalance">₹0</strong>
+            </div>
+            <div class="wallet-stat-box">
+              <span class="wallet-stat-label">Friends Ordered</span>
+              <strong class="wallet-stat-count" id="walletTotalReferrals">0</strong>
+              <span class="wallet-stat-sub" id="walletTotalUsed">Used: ₹0</span>
+            </div>
+          </div>
+
+          <div class="referral-code-box">
+            <span class="referral-code-caption">Your Unique Referral Code</span>
+            <div class="referral-code-row">
+              <code class="referral-code-value" id="profileReferralCode">—</code>
+              <button type="button" id="copyReferralCodeBtn" class="btn btn-outline btn-sm">
+                Copy Code
+              </button>
+              <a
+                id="shareReferralWaLink"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="btn btn-whatsapp btn-sm"
+              >
+                Share on WhatsApp
+              </a>
+            </div>
+          </div>
         </section>
 
         <button type="button" id="logoutBtn" class="btn btn-danger btn-block">

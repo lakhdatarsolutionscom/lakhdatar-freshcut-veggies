@@ -1288,6 +1288,58 @@ a {
   gap: 8px;
 }
 
+.footer-bottom-stacked {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.78rem;
+}
+
+.footer-policy-links a {
+  color: #dff2e2;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition);
+}
+
+.footer-policy-links a:hover {
+  color: #ffffff;
+}
+
+.footer-policy-sep {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.footer-legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .footer-policy-links {
+    gap: 6px 10px;
+    font-size: 0.74rem;
+  }
+
+  .footer-policy-sep {
+    display: none;
+  }
+
+  .footer-policy-links a {
+    padding: 2px 0;
+  }
+}
+
 .footer-bottom p {
   margin: 0;
 }
@@ -3378,4 +3430,275 @@ a {
 .install-guide-steps li::marker {
   color: var(--green-primary);
   font-weight: 700;
+}
+
+/* Policy Page */
+.policy-body {
+  background-color: #f4faf4;
+}
+
+.policy-back-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.policy-main {
+  padding-block: 28px 48px;
+}
+
+.policy-container {
+  max-width: 860px;
+  display: grid;
+  gap: 18px;
+}
+
+.policy-hero-card {
+  background-color: var(--white);
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-hero-card h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  color: var(--text-main);
+}
+
+.policy-hero-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.policy-card {
+  background-color: var(--white);
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: 112px;
+}
+
+.policy-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  color: var(--green-primary);
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2efe3;
+}
+
+.policy-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.policy-list li::marker {
+  color: var(--green-primary);
+}
+
+.policy-contact-inline {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .policy-main {
+    padding-block: 18px 36px;
+  }
+
+  .policy-hero-card,
+  .policy-card {
+    padding: 16px;
+  }
+
+  .policy-list {
+    font-size: 0.86rem;
+    padding-left: 18px;
+  }
+}
+
+/* Refer & Earn Wallet Card (My Profile) & Reward Redemption (Cart/Checkout) */
+.referral-wallet-card {
+  background: linear-gradient(180deg, #f3faf4 0%, #ffffff 100%);
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.referral-wallet-header h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--green-primary);
+}
+
+.referral-wallet-header p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.wallet-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wallet-stat-box {
+  background-color: var(--white);
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wallet-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.wallet-stat-balance {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--green-primary);
+  line-height: 1.2;
+}
+
+.wallet-stat-count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.wallet-stat-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.referral-code-box {
+  display: grid;
+  gap: 6px;
+}
+
+.referral-code-caption {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.referral-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.referral-code-value {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background-color: var(--green-light);
+  border: 1px dashed var(--green-primary);
+  color: var(--green-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.reward-wallet-box {
+  background-color: var(--green-light);
+  border: 1px solid var(--green-primary);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 7px;
+}
+
+.reward-wallet-box[hidden],
+.reward-wallet-input-row[hidden],
+.reward-wallet-status[hidden] {
+  display: none;
+}
+
+.checkout-reward-box {
+  margin-bottom: 16px;
+}
+
+.reward-wallet-head {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+
+.reward-wallet-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.reward-wallet-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.reward-wallet-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reward-wallet-input-row label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.reward-amount-input {
+  width: 110px;
+  border: 1px solid var(--green-primary);
+  border-radius: 8px;
+  background-color: var(--white);
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  text-align: right;
+}
+
+.reward-amount-input:focus {
+  outline: 2px solid rgba(46, 125, 50, 0.22);
+}
+
+.reward-wallet-status {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--green-dark);
+  line-height: 1.35;
 }

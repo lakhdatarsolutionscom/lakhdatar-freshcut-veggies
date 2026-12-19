@@ -100,6 +100,8 @@
   let couponDraftCode = "";
   let couponErrorMsg = "";
   let isApplyingCoupon = false;
+  let useRewardWallet = false;
+  let selectedRewardAmount = null;
 
   // DOM References
   const heroBannerImg = document.getElementById("heroBannerImg");
@@ -134,6 +136,8 @@
   const cartDiscountRowEl = document.getElementById("cartDiscountRow");
   const cartDiscountLabelEl = document.getElementById("cartDiscountLabel");
   const cartDiscountAmountEl = document.getElementById("cartDiscountAmount");
+  const cartRewardRowEl = document.getElementById("cartRewardRow");
+  const cartRewardAmountEl = document.getElementById("cartRewardAmount");
   const cartTotalEl = document.getElementById("cartTotal");
   const openCheckoutBtn = document.getElementById("openCheckoutBtn");
 
@@ -143,6 +147,7 @@
   const checkoutExpressBanner = document.getElementById("checkoutExpressBanner");
   const checkoutOrderSummary = document.getElementById("checkoutOrderSummary");
   const checkoutCouponBox = document.getElementById("checkoutCouponBox");
+  const checkoutRewardBox = document.getElementById("checkoutRewardBox");
   const checkoutForm = document.getElementById("checkoutForm");
   const whatsappSubmitBtn = document.getElementById("whatsappSubmitBtn");
   const orderSentBox = document.getElementById("orderSentBox");
@@ -213,6 +218,12 @@
   const saveProfileChangesBtn = document.getElementById("saveProfileChangesBtn");
   const cancelEditProfileBtn = document.getElementById("cancelEditProfileBtn");
   const logoutBtn = document.getElementById("logoutBtn");
+  const walletAvailableBalanceEl = document.getElementById("walletAvailableBalance");
+  const walletTotalReferralsEl = document.getElementById("walletTotalReferrals");
+  const walletTotalUsedEl = document.getElementById("walletTotalUsed");
+  const profileReferralCodeEl = document.getElementById("profileReferralCode");
+  const copyReferralCodeBtn = document.getElementById("copyReferralCodeBtn");
+  const shareReferralWaLink = document.getElementById("shareReferralWaLink");
 
   const checkoutLocationBadge = document.getElementById("checkoutLocationBadge");
   const checkoutRadiusAlert = document.getElementById("checkoutRadiusAlert");
@@ -319,7 +330,12 @@
         distanceKm:
           Number.isFinite(Number(parsed.distanceKm)) && Number(parsed.distanceKm) > 0
             ? Number(parsed.distanceKm)
-            : null
+            : null,
+        referralCode: String(parsed.referralCode ?? "").trim().toUpperCase(),
+        referredBy: String(parsed.referredBy ?? "").trim().toUpperCase(),
+        rewardBalance: Math.max(0, Math.round(Number(parsed.rewardBalance) || 0)),
+        totalReferrals: Math.max(0, Math.round(Number(parsed.totalReferrals) || 0)),
+        totalRewardUsed: Math.max(0, Math.round(Number(parsed.totalRewardUsed) || 0))
       };
     } catch {
       return null;
@@ -371,7 +387,61 @@
         Number.isFinite(Number(user.distanceKm)) &&
         Number(user.distanceKm) > 0
           ? Number(user.distanceKm)
-          : null
+          : null,
+      referralCode: String(
+        user.referralCode ??
+          (currentUser && normalizeIndianMobile(currentUser.mobile) === normalizeIndianMobile(user.mobile)
+            ? currentUser.referralCode
+            : "") ??
+          ""
+      )
+        .trim()
+        .toUpperCase(),
+      referredBy: String(
+        user.referredBy ??
+          (currentUser && normalizeIndianMobile(currentUser.mobile) === normalizeIndianMobile(user.mobile)
+            ? currentUser.referredBy
+            : "") ??
+          ""
+      )
+        .trim()
+        .toUpperCase(),
+      rewardBalance: Math.max(
+        0,
+        Math.round(
+          Number(
+            user.rewardBalance !== undefined
+              ? user.rewardBalance
+              : currentUser && normalizeIndianMobile(currentUser.mobile) === normalizeIndianMobile(user.mobile)
+                ? currentUser.rewardBalance
+                : 0
+          ) || 0
+        )
+      ),
+      totalReferrals: Math.max(
+        0,
+        Math.round(
+          Number(
+            user.totalReferrals !== undefined
+              ? user.totalReferrals
+              : currentUser && normalizeIndianMobile(currentUser.mobile) === normalizeIndianMobile(user.mobile)
+                ? currentUser.totalReferrals
+                : 0
+          ) || 0
+        )
+      ),
+      totalRewardUsed: Math.max(
+        0,
+        Math.round(
+          Number(
+            user.totalRewardUsed !== undefined
+              ? user.totalRewardUsed
+              : currentUser && normalizeIndianMobile(currentUser.mobile) === normalizeIndianMobile(user.mobile)
+                ? currentUser.totalRewardUsed
+                : 0
+          ) || 0
+        )
+      )
     };
     try {
       localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
@@ -383,6 +453,8 @@
 
   function clearUserProfileLocal() {
     currentUser = null;
+    useRewardWallet = false;
+    selectedRewardAmount = null;
     deliveryLocation = { lat: null, lng: null, distanceKm: null, source: "" };
     try {
       localStorage.removeItem(USER_STORAGE_KEY);
@@ -391,7 +463,92 @@
     }
     syncAuthNavUI();
     syncAllLocationUIs();
+    syncAllRewardWalletUIs();
     renderCart();
+  }
+
+  async function refreshCurrentUserProfile() {
+    if (!currentUser || !currentUser.mobile) return null;
+    try {
+      const url = `${GOOGLE_SCRIPT_URL}?action=getProfile&mobile=${encodeURIComponent(currentUser.mobile)}`;
+      const response = await fetch(url, { method: "GET" });
+      if (!response.ok) return null;
+      const data = await response.json();
+      const profileData = data?.profile || data?.user || data;
+      if (!data || data.success === false || !profileData) return null;
+
+      const parsedLat = Number(profileData?.lat ?? profileData?.Lat);
+      const parsedLng = Number(profileData?.lng ?? profileData?.Lng);
+      const mergedProfile = {
+        ...currentUser,
+        name:
+          String(profileData?.name ?? profileData?.Name ?? currentUser.name).trim() ||
+          currentUser.name,
+        mobile:
+          String(profileData?.mobile ?? profileData?.Mobile ?? currentUser.mobile).trim() ||
+          currentUser.mobile,
+        address:
+          String(profileData?.address ?? profileData?.Address ?? currentUser.address).trim() ||
+          currentUser.address,
+        lat: Number.isFinite(parsedLat) && parsedLat !== 0 ? parsedLat : currentUser.lat,
+        lng: Number.isFinite(parsedLng) && parsedLng !== 0 ? parsedLng : currentUser.lng,
+        referralCode: String(
+          profileData?.referralCode ?? profileData?.ReferralCode ?? currentUser.referralCode ?? ""
+        )
+          .trim()
+          .toUpperCase(),
+        referredBy: String(
+          profileData?.referredBy ?? profileData?.ReferredBy ?? currentUser.referredBy ?? ""
+        )
+          .trim()
+          .toUpperCase(),
+        rewardBalance: Math.max(
+          0,
+          Math.round(
+            Number(
+              profileData?.rewardBalance ??
+                profileData?.RewardBalance ??
+                currentUser.rewardBalance ??
+                0
+            ) || 0
+          )
+        ),
+        totalReferrals: Math.max(
+          0,
+          Math.round(
+            Number(
+              profileData?.totalReferrals ??
+                profileData?.TotalReferrals ??
+                currentUser.totalReferrals ??
+                0
+            ) || 0
+          )
+        ),
+        totalRewardUsed: Math.max(
+          0,
+          Math.round(
+            Number(
+              profileData?.totalRewardUsed ??
+                profileData?.TotalRewardUsed ??
+                currentUser.totalRewardUsed ??
+                0
+            ) || 0
+          )
+        )
+      };
+
+      saveUserProfileLocal(mergedProfile);
+      if (profileModal && !profileModal.hidden) {
+        renderProfileInfo();
+      }
+      renderCart();
+      if (checkoutModal && !checkoutModal.hidden) {
+        renderCheckoutSummary();
+      }
+      return mergedProfile;
+    } catch {
+      return null;
+    }
   }
 
   function loadEditingOrder() {
@@ -804,10 +961,27 @@
         : freeDeliveryByCoupon || subtotal >= FREE_DELIVERY_THRESHOLD
           ? 0
           : distanceCharge;
-    const total = Math.max(
+    const payableBeforeReward = Math.max(
       0,
       subtotal + totalPackingCharge + deliveryFee + fastDeliveryFee - discountAmount
     );
+    const rewardBalance = currentUser
+      ? Math.max(0, Math.round(Number(currentUser.rewardBalance) || 0))
+      : 0;
+    const maxUsableReward =
+      currentUser && rewardBalance > 0 && subtotal > 0
+        ? Math.min(rewardBalance, payableBeforeReward)
+        : 0;
+
+    let rewardUsed = 0;
+    if (useRewardWallet && maxUsableReward > 0) {
+      const requestedReward =
+        selectedRewardAmount === null || Number.isNaN(Number(selectedRewardAmount))
+          ? maxUsableReward
+          : Math.round(Number(selectedRewardAmount));
+      rewardUsed = Math.min(rewardBalance, Math.max(0, requestedReward), payableBeforeReward);
+    }
+    const total = Math.max(0, payableBeforeReward - rewardUsed);
     return {
       totalItems: totalPacks,
       totalPacks,
@@ -824,6 +998,10 @@
       freeDeliveryByCoupon,
       discountAmount,
       appliedCouponCode: appliedCoupon ? appliedCoupon.code : "",
+      payableBeforeReward,
+      rewardBalance,
+      maxUsableReward,
+      rewardUsed,
       total
     };
   }
@@ -945,7 +1123,7 @@
         .map((c) => {
           if (!c || typeof c !== "object") return null;
           const code = String(c.code || "").trim().toUpperCase();
-          if (!code) return null;
+          if (!code || code === "REF-REWARD10") return null;
           return {
             code,
             type: String(c.type || "").trim(),
@@ -1033,6 +1211,82 @@
       renderCheckoutSummary();
     }
     showToast("Coupon removed");
+  }
+
+  function syncAllRewardWalletUIs() {
+    const boxes = document.querySelectorAll("[data-reward-box]");
+    if (!boxes.length) return;
+
+    const { rewardBalance, maxUsableReward, rewardUsed } = getCartTotals();
+    const shouldShow = Boolean(currentUser && rewardBalance > 0 && cart.length > 0);
+    const activeInputEl = document.activeElement?.matches?.("[data-reward-amount-input]")
+      ? document.activeElement
+      : null;
+
+    boxes.forEach((box) => {
+      if (!shouldShow) {
+        box.hidden = true;
+        box.innerHTML = "";
+        box.dataset.stateKey = "";
+        return;
+      }
+
+      box.hidden = false;
+      const stateKey = `${rewardBalance}|${useRewardWallet ? 1 : 0}|${maxUsableReward}`;
+      const remainingAfterOrder = Math.max(0, rewardBalance - rewardUsed);
+      const statusHtml = useRewardWallet
+        ? `Using <strong>${formatINR(rewardUsed)}</strong> &bull; Remaining Wallet Balance after order: <strong>${formatINR(remainingAfterOrder)}</strong>`
+        : `Save up to <strong>${formatINR(maxUsableReward)}</strong> on this order`;
+
+      if (box.dataset.stateKey === stateKey && box.querySelector("[data-reward-toggle]")) {
+        const statusEl = box.querySelector(".reward-wallet-status");
+        if (statusEl) statusEl.innerHTML = statusHtml;
+        const amtInput = box.querySelector("[data-reward-amount-input]");
+        if (amtInput && amtInput !== activeInputEl) {
+          amtInput.max = String(maxUsableReward);
+          amtInput.value = String(rewardUsed > 0 ? rewardUsed : maxUsableReward);
+        }
+        return;
+      }
+
+      box.dataset.stateKey = stateKey;
+      const displayAmount =
+        selectedRewardAmount === null
+          ? maxUsableReward
+          : Math.min(maxUsableReward, Math.max(0, Math.round(selectedRewardAmount)));
+
+      box.innerHTML = `
+        <div class="reward-wallet-header">
+          <span class="reward-wallet-title">Referral Reward Wallet</span>
+          <span class="reward-wallet-balance">Available Reward Balance: ${formatINR(rewardBalance)}</span>
+        </div>
+        <label class="reward-wallet-toggle">
+          <input type="checkbox" data-reward-toggle ${useRewardWallet ? "checked" : ""} ${maxUsableReward <= 0 ? "disabled" : ""} />
+          <span>Use Reward Balance on this order</span>
+        </label>
+        ${
+          useRewardWallet && maxUsableReward > 0
+            ? `
+          <div class="reward-wallet-input-row">
+            <label>Amount to use (&#8377;)</label>
+            <input
+              type="number"
+              class="reward-amount-input"
+              data-reward-amount-input
+              min="1"
+              max="${maxUsableReward}"
+              step="1"
+              value="${displayAmount}"
+              aria-label="Reward balance amount to use"
+            />
+            <span class="reward-wallet-max">Max: ${formatINR(maxUsableReward)}</span>
+          </div>
+        `
+            : ""
+        }
+        <p class="reward-wallet-status">${statusHtml}</p>
+      `;
+    });
   }
 
   function formatPackingSummaryLabel(totalPackingCharge, packedItemCount, multiplySymbol = "×") {
@@ -1611,6 +1865,7 @@
       freeDeliveryByCoupon,
       discountAmount,
       appliedCouponCode,
+      rewardUsed,
       total
     } = getCartTotals();
 
@@ -1667,9 +1922,19 @@
       }
     }
 
+    if (cartRewardRowEl && cartRewardAmountEl) {
+      if (rewardUsed > 0) {
+        cartRewardAmountEl.textContent = `- ${formatINR(rewardUsed)}`;
+        cartRewardRowEl.hidden = false;
+      } else {
+        cartRewardRowEl.hidden = true;
+      }
+    }
+
     cartTotalEl.textContent = formatINR(total);
     openCheckoutBtn.disabled = cart.length === 0;
     syncAllCouponUIs();
+    syncAllRewardWalletUIs();
 
     if (editingOrder && editingOrder.orderId) {
       cartEditBanner.hidden = false;
@@ -1785,6 +2050,7 @@
     cartDrawer.setAttribute("aria-hidden", "false");
     cartToggleBtn.setAttribute("aria-expanded", "true");
     syncOverlayVisibility();
+    refreshCurrentUserProfile();
   }
 
   function closeCartDrawer() {
@@ -1807,6 +2073,7 @@
       freeDeliveryByCoupon,
       discountAmount,
       appliedCouponCode,
+      rewardUsed,
       total
     } = getCartTotals();
     const listItems = cart
@@ -1865,6 +2132,16 @@
       `
         : "";
 
+    const rewardRowHtml =
+      rewardUsed > 0
+        ? `
+        <div class="checkout-bill-row checkout-discount-row">
+          <span>Referral Reward Used</span>
+          <span>- ${formatINR(rewardUsed)}</span>
+        </div>
+      `
+        : "";
+
     const packingLabel = escapeHtml(
       formatPackingSummaryLabel(totalPackingCharge, packedItemCount, "×")
     );
@@ -1887,6 +2164,7 @@
         </div>
         ${fastFeeRowHtml}
         ${discountRowHtml}
+        ${rewardRowHtml}
         <div class="checkout-order-total">
           <span>Grand Total</span>
           <span>${formatINR(total)}</span>
@@ -1948,9 +2226,11 @@
 
     syncAllLocationUIs();
     syncAllCouponUIs();
+    syncAllRewardWalletUIs();
     checkoutModal.hidden = false;
     syncOverlayVisibility();
     ensureUserLocationDistance();
+    refreshCurrentUserProfile();
     customerNameInput.focus();
   }
 
@@ -2534,6 +2814,8 @@
     locallyCancelledOrderIds.add(orderId);
     if (editingOrder && editingOrder.orderId === orderId) {
       saveEditingOrder(null);
+      useRewardWallet = false;
+      selectedRewardAmount = null;
       appliedCoupon = null;
       couponDraftCode = "";
       couponErrorMsg = "";
@@ -2618,6 +2900,30 @@
     profileDisplayAddress.textContent = currentUser.address;
     editProfileName.value = currentUser.name;
     editProfileAddress.value = currentUser.address;
+
+    const rewardBalance = Math.max(0, Math.round(Number(currentUser.rewardBalance) || 0));
+    const totalReferrals = Math.max(0, Math.round(Number(currentUser.totalReferrals) || 0));
+    const totalRewardUsed = Math.max(0, Math.round(Number(currentUser.totalRewardUsed) || 0));
+    const refCode = String(currentUser.referralCode || "").trim().toUpperCase();
+
+    if (walletAvailableBalanceEl) walletAvailableBalanceEl.textContent = formatINR(rewardBalance);
+    if (walletTotalReferralsEl) walletTotalReferralsEl.textContent = String(totalReferrals);
+    if (walletTotalUsedEl) walletTotalUsedEl.textContent = `Used: ${formatINR(totalRewardUsed)}`;
+    if (profileReferralCodeEl) profileReferralCodeEl.textContent = refCode || "Creating...";
+    if (copyReferralCodeBtn) copyReferralCodeBtn.disabled = !refCode;
+    if (shareReferralWaLink) {
+      if (refCode) {
+        const shareText = `Freshly cut, RO triple-washed veggies delivered to your door by Lakhdatar Freshcut Veggies! Order here: https://lakhdatarsolutionscom.github.io/lakhdatar-freshcut-veggies/ and use my referral code ${refCode} at checkout to get ₹10 OFF on your 1st order!`;
+        shareReferralWaLink.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        shareReferralWaLink.style.pointerEvents = "";
+        shareReferralWaLink.style.opacity = "";
+      } else {
+        shareReferralWaLink.href = "#";
+        shareReferralWaLink.style.pointerEvents = "none";
+        shareReferralWaLink.style.opacity = "0.55";
+      }
+    }
+
     syncAllLocationUIs();
   }
 
@@ -2650,6 +2956,7 @@
     syncAllLocationUIs();
     profileModal.hidden = false;
     syncOverlayVisibility();
+    refreshCurrentUserProfile();
   }
 
   function closeProfileModal() {
@@ -2696,7 +3003,8 @@
       fastDeliveryFee,
       freeDeliveryByCoupon,
       discountAmount,
-      appliedCouponCode
+      appliedCouponCode,
+      rewardUsed
     } = getCartTotals();
     const itemEntries = cart
       .map((item) => {
@@ -2723,12 +3031,14 @@
       discountAmount > 0 && appliedCouponCode
         ? ` | Coupon Discount (${appliedCouponCode}): - ${formatINR(discountAmount)}`
         : "";
+    const rewardPart =
+      rewardUsed > 0 ? ` | Referral Reward Used: -₹${rewardUsed}` : "";
     const hasCoords = deliveryLocation.lat !== null && deliveryLocation.lng !== null;
     const mapsPart = hasCoords
       ? ` | Map: https://maps.google.com/?q=${deliveryLocation.lat},${deliveryLocation.lng}`
       : "";
 
-    return `${itemEntries} | Distance: ${distanceText} | ${packingLabel}: ${formatINR(totalPackingCharge)} | Delivery Fee: ${deliveryText}${fastFeePart}${couponPart}${mapsPart}`;
+    return `${itemEntries} | Distance: ${distanceText} | ${packingLabel}: ${formatINR(totalPackingCharge)} | Delivery Fee: ${deliveryText}${fastFeePart}${couponPart}${rewardPart}${mapsPart}`;
   }
 
   function buildWhatsAppOrderUrl(customer, orderId, isEdit = false, scheduleInfo = getSelectedScheduleDetails()) {
@@ -2744,6 +3054,7 @@
       freeDeliveryByCoupon,
       discountAmount,
       appliedCouponCode,
+      rewardUsed,
       total
     } = getCartTotals();
     const heading = isEdit
@@ -2789,6 +3100,9 @@
     );
     if (discountAmount > 0 && appliedCouponCode) {
       lines.push(`Coupon Discount (${appliedCouponCode}): - ${formatINR(discountAmount)}`);
+    }
+    if (rewardUsed > 0) {
+      lines.push(`Referral Reward Used: -₹${rewardUsed}`);
     }
     lines.push(`*Grand Total: ${formatINR(total)}*`);
     lines.push("--------------------------------");
@@ -3212,9 +3526,28 @@
         address: profileAddress,
         pin,
         lat: Number.isFinite(parsedLat) && parsedLat !== 0 ? parsedLat : null,
-        lng: Number.isFinite(parsedLng) && parsedLng !== 0 ? parsedLng : null
+        lng: Number.isFinite(parsedLng) && parsedLng !== 0 ? parsedLng : null,
+        referralCode: String(profileData?.referralCode ?? profileData?.ReferralCode ?? "")
+          .trim()
+          .toUpperCase(),
+        referredBy: String(profileData?.referredBy ?? profileData?.ReferredBy ?? "")
+          .trim()
+          .toUpperCase(),
+        rewardBalance: Math.max(
+          0,
+          Math.round(Number(profileData?.rewardBalance ?? profileData?.RewardBalance ?? 0) || 0)
+        ),
+        totalReferrals: Math.max(
+          0,
+          Math.round(Number(profileData?.totalReferrals ?? profileData?.TotalReferrals ?? 0) || 0)
+        ),
+        totalRewardUsed: Math.max(
+          0,
+          Math.round(Number(profileData?.totalRewardUsed ?? profileData?.TotalRewardUsed ?? 0) || 0)
+        )
       });
       ensureUserLocationDistance();
+      refreshCurrentUserProfile();
       loginForm.reset();
       const shouldOpenOrders = pendingOpenMyOrders;
       pendingOpenMyOrders = false;
@@ -3357,6 +3690,8 @@
     clearUserProfileLocal();
     if (editingOrder) {
       saveEditingOrder(null);
+      useRewardWallet = false;
+      selectedRewardAmount = null;
       appliedCoupon = null;
       couponDraftCode = "";
       couponErrorMsg = "";
@@ -3416,7 +3751,7 @@
     if (!valid) return;
 
     const orderId = isEditing ? editingOrder.orderId : generateOrderId();
-    const { total } = getCartTotals();
+    const { total, rewardUsed } = getCartTotals();
     const formattedItems = formatItemsList();
     const cartItems = buildStructuredCartItems();
     const scheduleInfo = getSelectedScheduleDetails();
@@ -3465,6 +3800,8 @@
       }
 
       saveEditingOrder(null);
+      useRewardWallet = false;
+      selectedRewardAmount = null;
       appliedCoupon = null;
       couponDraftCode = "";
       couponErrorMsg = "";
@@ -3495,6 +3832,7 @@
       items: formattedItems,
       cartItems,
       coupon: appliedCoupon ? appliedCoupon.code : "",
+      rewardUsed,
       total
     };
 
@@ -3540,13 +3878,27 @@
     checkoutExpressBanner.hidden = true;
     checkoutOrderSummary.hidden = true;
     if (checkoutCouponBox) checkoutCouponBox.hidden = true;
+    if (checkoutRewardBox) checkoutRewardBox.hidden = true;
     checkoutForm.hidden = true;
     orderSentBox.hidden = false;
+
+    if (rewardUsed > 0 && currentUser) {
+      const nextBalance = Math.max(0, (Number(currentUser.rewardBalance) || 0) - rewardUsed);
+      const nextUsed = Math.max(0, (Number(currentUser.totalRewardUsed) || 0) + rewardUsed);
+      saveUserProfileLocal({
+        ...currentUser,
+        rewardBalance: nextBalance,
+        totalRewardUsed: nextUsed
+      });
+    }
+    useRewardWallet = false;
+    selectedRewardAmount = null;
 
     appliedCoupon = null;
     couponDraftCode = "";
     couponErrorMsg = "";
     syncAllCouponUIs();
+    syncAllRewardWalletUIs();
     cart = [];
     saveCart();
     renderCart();
@@ -3554,6 +3906,10 @@
     checkoutForm.reset();
     resetScheduleToDefault();
     renderCart();
+
+    if (rewardUsed > 0 && currentUser) {
+      refreshCurrentUserProfile();
+    }
 
     window.open(waUrl, "_blank", "noopener");
     showToast(`Order ${orderId} confirmed!`);
@@ -3615,6 +3971,57 @@
       if (!appliedCoupon && !isApplyingCoupon) {
         applyCouponCode(couponInput.value);
       }
+    }
+  });
+
+  if (copyReferralCodeBtn) {
+    copyReferralCodeBtn.addEventListener("click", async () => {
+      const code = String(currentUser?.referralCode || "").trim().toUpperCase();
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(`Referral code ${code} copied!`);
+      } catch {
+        const tempInput = document.createElement("input");
+        tempInput.value = code;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        tempInput.remove();
+        showToast(`Referral code ${code} copied!`);
+      }
+    });
+  }
+
+  document.addEventListener("change", (event) => {
+    const toggle = event.target.closest("[data-reward-toggle]");
+    if (!toggle) return;
+    useRewardWallet = Boolean(toggle.checked);
+    const { maxUsableReward } = getCartTotals();
+    if (useRewardWallet) {
+      selectedRewardAmount = maxUsableReward;
+    } else {
+      selectedRewardAmount = null;
+    }
+    renderCart();
+    if (checkoutModal && !checkoutModal.hidden) {
+      renderCheckoutSummary();
+    }
+  });
+
+  document.addEventListener("input", (event) => {
+    const amtInput = event.target.closest("[data-reward-amount-input]");
+    if (!amtInput) return;
+    const rawVal = amtInput.value.trim();
+    if (rawVal === "") {
+      selectedRewardAmount = 0;
+    } else {
+      const parsed = Math.round(Number(rawVal));
+      selectedRewardAmount = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+    }
+    renderCart();
+    if (checkoutModal && !checkoutModal.hidden) {
+      renderCheckoutSummary();
     }
   });
 
@@ -4032,6 +4439,9 @@
   initQuickNavigation();
   initPwaSupport();
   ensureUserLocationDistance();
+  if (currentUser) {
+    refreshCurrentUserProfile();
+  }
   recoverPreloadBrokenImages();
   fetchSettings();
   fetchCoupons();
