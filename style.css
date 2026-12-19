@@ -3194,13 +3194,22 @@ a {
   margin-bottom: 14px;
 }
 
-.install-guide-icon {
-  width: 48px;
-  height: 48px;
+.install-guide-icon-wrap {
+  width: 56px;
+  height: 56px;
   border-radius: 12px;
-  border: 1px solid var(--green-border);
-  background-color: var(--white);
+  overflow: hidden;
+  padding: 0;
   flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid var(--green-border);
+}
+
+.install-guide-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .install-guide-brand strong {

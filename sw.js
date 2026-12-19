@@ -1,4 +1,4 @@
-const CACHE_NAME = "lfv-shell-v1";
+const CACHE_NAME = "lfv-shell-v2";
 
 const BYPASS_HOSTS = [
   "script.google.com",
