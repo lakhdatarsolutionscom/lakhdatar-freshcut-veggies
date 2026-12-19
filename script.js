@@ -18,6 +18,7 @@
   const USER_STORAGE_KEY = "lfv_user";
   const EDITING_ORDER_KEY = "lfv_editing_order_v1";
   const LAST_ORDER_KEY = "lakhdatar_last_order_id_v1";
+  const PENDING_REF_STORAGE_KEY = "lfv_pending_ref";
   const EXPRESS_DELIVERY_LABEL = "Fast Delivery within 30 Mins";
   const ORDER_STAGES = [
     "Order Placed",
@@ -1090,12 +1091,88 @@
     return code;
   }
 
+  function getPendingReferralCode() {
+    try {
+      return String(localStorage.getItem(PENDING_REF_STORAGE_KEY) || "")
+        .trim()
+        .toUpperCase();
+    } catch {
+      return "";
+    }
+  }
+
+  function setPendingReferralCode(rawCode) {
+    const code = String(rawCode || "")
+      .trim()
+      .toUpperCase();
+    try {
+      if (code) {
+        localStorage.setItem(PENDING_REF_STORAGE_KEY, code);
+      } else {
+        localStorage.removeItem(PENDING_REF_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function clearPendingReferralCode() {
+    try {
+      localStorage.removeItem(PENDING_REF_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function captureReferralCodeFromUrl() {
+    try {
+      const refParam = new URLSearchParams(window.location.search).get("ref");
+      const cleanRef = String(refParam || "")
+        .trim()
+        .toUpperCase();
+      if (cleanRef) {
+        setPendingReferralCode(cleanRef);
+      }
+    } catch {
+      // Ignore malformed URL search params
+    }
+  }
+
+  function applyPendingReferralPreFill() {
+    const pendingRef = getPendingReferralCode();
+    if (!pendingRef || appliedCoupon) return;
+    const ownRefCode = String(currentUser?.referralCode || "")
+      .trim()
+      .toUpperCase();
+    if (ownRefCode && pendingRef === ownRefCode) {
+      if (couponDraftCode === ownRefCode) {
+        couponDraftCode = "";
+      }
+      return;
+    }
+    if (!couponDraftCode) {
+      couponDraftCode = pendingRef;
+    }
+  }
+
   function syncAllCouponUIs() {
+    const pendingRef = getPendingReferralCode();
+    const ownRefCode = String(currentUser?.referralCode || "")
+      .trim()
+      .toUpperCase();
+    const showRefHint = Boolean(
+      pendingRef &&
+        !appliedCoupon &&
+        (!ownRefCode || pendingRef !== ownRefCode) &&
+        couponDraftCode === pendingRef
+    );
+
     document.querySelectorAll("[data-coupon-box]").forEach((boxEl) => {
       const offersWrap = boxEl.querySelector("[data-coupon-offers]");
       const inputEl = boxEl.querySelector("[data-coupon-input]");
       const applyBtn = boxEl.querySelector('[data-action="apply-coupon"]');
       const removeBtn = boxEl.querySelector('[data-action="remove-coupon"]');
+      const refHintEl = boxEl.querySelector("[data-coupon-ref-hint]");
       const badgeEl = boxEl.querySelector("[data-coupon-badge]");
       const errEl = boxEl.querySelector("[data-coupon-error]");
 
@@ -1124,14 +1201,29 @@
       }
 
       if (applyBtn) {
-        applyBtn.hidden = Boolean(appliedCoupon);
+        const hideApply = Boolean(appliedCoupon);
+        applyBtn.hidden = hideApply;
+        applyBtn.style.display = hideApply ? "none" : "";
         applyBtn.disabled = isApplyingCoupon || cart.length === 0;
         applyBtn.textContent = isApplyingCoupon ? "Applying..." : "Apply";
       }
 
       if (removeBtn) {
-        removeBtn.hidden = !appliedCoupon;
+        const showRemove = Boolean(appliedCoupon);
+        removeBtn.hidden = !showRemove;
+        removeBtn.style.display = showRemove ? "" : "none";
         removeBtn.disabled = isApplyingCoupon;
+      }
+
+      if (refHintEl) {
+        if (showRefHint) {
+          refHintEl.textContent =
+            "Friend's referral code detected — enter your mobile number & tap Apply for ₹10 OFF on your 1st order.";
+          refHintEl.hidden = false;
+        } else {
+          refHintEl.textContent = "";
+          refHintEl.hidden = true;
+        }
       }
 
       if (badgeEl) {
@@ -2117,6 +2209,8 @@
     cartDrawer.classList.add("open");
     cartDrawer.setAttribute("aria-hidden", "false");
     cartToggleBtn.setAttribute("aria-expanded", "true");
+    applyPendingReferralPreFill();
+    syncAllCouponUIs();
     syncOverlayVisibility();
     refreshCurrentUserProfile();
   }
@@ -2292,6 +2386,7 @@
       }
     }
 
+    applyPendingReferralPreFill();
     syncAllLocationUIs();
     syncAllCouponUIs();
     syncAllRewardWalletUIs();
@@ -3168,7 +3263,7 @@
     if (copyReferralCodeBtn) copyReferralCodeBtn.disabled = !refCode;
     if (shareReferralWaLink) {
       if (refCode) {
-        const shareText = `Freshly cut, RO triple-washed veggies delivered to your door by Lakhdatar Freshcut Veggies! Order here: https://lakhdatarsolutionscom.github.io/lakhdatar-freshcut-veggies/ and use my referral code ${refCode} at checkout to get ₹10 OFF on your 1st order!`;
+        const shareText = `Freshly cut, RO triple-washed veggies delivered to your door by Lakhdatar Freshcut Veggies! Order here: https://lakhdatarsolutionscom.github.io/lakhdatar-freshcut-veggies/?ref=${refCode} and use my referral code ${refCode} at checkout to get ₹10 OFF on your 1st order!`;
         shareReferralWaLink.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
         shareReferralWaLink.style.pointerEvents = "";
         shareReferralWaLink.style.opacity = "";
@@ -4321,6 +4416,7 @@
     }
     useRewardWallet = false;
     selectedRewardAmount = null;
+    clearPendingReferralCode();
 
     appliedCoupon = null;
     couponDraftCode = "";
@@ -4856,6 +4952,7 @@
   });
 
   // Initial Render & Live Catalog Fetch
+  captureReferralCodeFromUrl();
   document.getElementById("currentYear").textContent = String(new Date().getFullYear());
   syncAuthNavUI();
   syncAllLocationUIs();

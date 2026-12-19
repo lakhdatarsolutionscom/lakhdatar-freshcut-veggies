@@ -534,6 +534,7 @@
         Free delivery on orders ₹199 &amp; above
       </div>
       <div class="coupon-box cart-coupon-box" id="cartCouponBox" data-coupon-box="cart">
+        <label class="coupon-box-label" for="cartCouponInput">Apply Coupon or Referral Code</label>
         <div class="coupon-offers-wrap" data-coupon-offers="cart" hidden></div>
         <div class="coupon-input-row">
           <input
@@ -541,7 +542,7 @@
             class="coupon-code-input"
             id="cartCouponInput"
             data-coupon-input="cart"
-            placeholder="COUPON CODE"
+            placeholder="Enter Coupon or Friend's Referral Code"
             autocomplete="off"
           />
           <button type="button" class="btn btn-primary btn-sm coupon-apply-btn" data-action="apply-coupon" data-context="cart">
@@ -551,6 +552,7 @@
             Remove
           </button>
         </div>
+        <p class="coupon-ref-hint" data-coupon-ref-hint="cart" hidden></p>
         <div class="coupon-applied-badge" data-coupon-badge="cart" hidden></div>
         <p class="coupon-error-msg" data-coupon-error="cart" hidden></p>
       </div>
@@ -646,6 +648,7 @@
         </div>
 
         <div class="coupon-box checkout-coupon-box" id="checkoutCouponBox" data-coupon-box="checkout">
+          <label class="coupon-box-label" for="checkoutCouponInput">Apply Coupon or Referral Code</label>
           <div class="coupon-offers-wrap" data-coupon-offers="checkout" hidden></div>
           <div class="coupon-input-row">
             <input
@@ -653,7 +656,7 @@
               class="coupon-code-input"
               id="checkoutCouponInput"
               data-coupon-input="checkout"
-              placeholder="COUPON CODE"
+              placeholder="Enter Coupon or Friend's Referral Code"
               autocomplete="off"
             />
             <button type="button" class="btn btn-primary btn-sm coupon-apply-btn" data-action="apply-coupon" data-context="checkout">
@@ -663,6 +666,7 @@
               Remove
             </button>
           </div>
+          <p class="coupon-ref-hint" data-coupon-ref-hint="checkout" hidden></p>
           <div class="coupon-applied-badge" data-coupon-badge="checkout" hidden></div>
           <p class="coupon-error-msg" data-coupon-error="checkout" hidden></p>
         </div>
